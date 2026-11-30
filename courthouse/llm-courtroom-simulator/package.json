@@ -29,7 +29,7 @@
     "react-router-dom": "^7.18.4",
     "three": "^0.179.1",
     "typescript": "^5.9.2",
-    "vite": "^7.3.6",
+    "vite": "^7.3.8",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
