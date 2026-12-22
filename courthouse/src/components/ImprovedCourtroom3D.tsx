@@ -130,26 +130,22 @@ const DynamicLighting: React.FC<{ activeSpeaker?: string }> = ({ activeSpeaker }
 
 // Enhanced judge bench with proper elevation and details
 const EnhancedJudgeBench: React.FC<{ isActive?: boolean; isThinking?: boolean }> = ({ isActive, isThinking }) => {
-  const meshRef = useRef<THREE.Mesh>(null);
-  
-  // Animate glow effect for thinking state
+  const meshRef = useRef<THREE.MeshStandardMaterial>(null);
+
   useFrame(({ clock }) => {
-    if (meshRef.current && meshRef.current.material && isThinking) {
+    const material = meshRef.current;
+    if (!material) return;
+
+    if (isThinking) {
       const intensity = 0.5 + Math.sin(clock.elapsedTime * 3) * 0.3;
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(intensity * 0.2, intensity * 0.2, 0);
-      }
-    } else if (meshRef.current && meshRef.current.material && isActive) {
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(0, 0.2, 0.3);
-      }
-    } else if (meshRef.current && meshRef.current.material) {
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(0, 0, 0);
-      }
+      material.emissive.setRGB(intensity * 0.2, intensity * 0.2, 0);
+    } else if (isActive) {
+      material.emissive.setRGB(0, 0.2, 0.3);
+    } else {
+      material.emissive.setRGB(0, 0, 0);
     }
   });
-  
+
   return (
     <group position={[0, 2.5, -8]}>
       {/* Main bench structure - elevated and imposing */}
@@ -245,26 +241,22 @@ const EnhancedAttorneyTable: React.FC<{
   isActive?: boolean;
   isThinking?: boolean;
 }> = ({ position, label, isActive, isThinking }) => {
-  const tableRef = useRef<THREE.Mesh>(null);
-  
-  // Animate glow effect for thinking/active state
+  const tableRef = useRef<THREE.MeshStandardMaterial>(null);
+
   useFrame(({ clock }) => {
-    if (tableRef.current && tableRef.current.material && isThinking) {
+    const material = tableRef.current;
+    if (!material) return;
+
+    if (isThinking) {
       const intensity = 0.5 + Math.sin(clock.elapsedTime * 2.5) * 0.3;
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(intensity * 0.3, intensity * 0.3, 0);
-      }
-    } else if (tableRef.current && tableRef.current.material && isActive) {
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(0, 0.3, 0.5);
-      }
-    } else if (tableRef.current && tableRef.current.material) {
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(0, 0, 0);
-      }
+      material.emissive.setRGB(intensity * 0.3, intensity * 0.3, 0);
+    } else if (isActive) {
+      material.emissive.setRGB(0, 0.3, 0.5);
+    } else {
+      material.emissive.setRGB(0, 0, 0);
     }
   });
-  
+
   return (
     <group position={position}>
       {/* Main table */}
@@ -279,7 +271,7 @@ const EnhancedAttorneyTable: React.FC<{
       </Box>
       
       {/* Table legs */}
-      {[[-1.6, 0.375, -0.9], [1.6, 0.375, -0.9], [-1.6, 0.375, 0.9], [1.6, 0.375, 0.9]].map((legPos, i) => (
+      {([[-1.6, 0.375, -0.9], [1.6, 0.375, -0.9], [-1.6, 0.375, 0.9], [1.6, 0.375, 0.9]] satisfies [number, number, number][]).map((legPos, i) => (
         <Box key={i} args={[0.1, 0.75, 0.1]} position={legPos} castShadow receiveShadow>
           <meshStandardMaterial color="#654321" roughness={0.4} metalness={0.1} />
         </Box>

@@ -48,6 +48,8 @@ describe('useCourtroomStore', () => {
         motivations: ['Justice'],
       },
       currentMood: 0.7,
+      currentLocation: 'courtroom',
+      isPresent: true,
       knowledge: ['Criminal Law'],
       objectives: ['Client defense'],
     };

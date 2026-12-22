@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import type { Participant, Case, Evidence, SimulationSettings } from '../types';
 
 /**
@@ -26,6 +27,8 @@ export const createMockParticipant = (overrides: Partial<Participant> = {}): Par
     motivations: ['Justice', 'Fairness'],
   },
   currentMood: 0.7,
+  currentLocation: 'courtroom',
+  isPresent: true,
   knowledge: ['Criminal Law', 'Evidence Law'],
   objectives: ['Fair proceedings', 'Legal accuracy'],
   ...overrides,

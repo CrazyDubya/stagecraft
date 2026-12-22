@@ -11,7 +11,8 @@ import {
   getDispositivMotions,
   getDiscoveryMotions
 } from '../motionTemplates';
-import type { MotionType, CaseType } from '../../types/motions';
+import type { MotionType } from '../../types/motions';
+import type { CaseType } from '../../types';
 
 describe('Motion Templates', () => {
   describe('MOTION_TEMPLATES', () => {

@@ -345,6 +345,7 @@ export class CourtCalendar {
         penalty_for_missing: 'Motion may be granted as unopposed',
         automatic_consequences: ['Default consideration of motion'],
         judicial_discretion_factors: ['Good cause for extension', 'Prejudice to movant'],
+        reminders_sent: [],
         advance_notice_days: [14, 7, 3, 1]
       }));
     }
@@ -370,6 +371,7 @@ export class CourtCalendar {
         penalty_for_missing: 'Waiver of reply right',
         automatic_consequences: ['Motion submitted on existing briefs'],
         judicial_discretion_factors: ['Significance of new arguments'],
+        reminders_sent: [],
         advance_notice_days: [7, 3, 1]
       }));
     }
