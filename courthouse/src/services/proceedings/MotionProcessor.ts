@@ -126,11 +126,13 @@ export class MotionProcessor extends ProceedingsBase {
   }
 
   async fileMotion(attorney: Participant, template: MotionTemplate, judge: Participant): Promise<void> {
+    const opposingParties = this.getOpposingParties(attorney.id);
     const motion: Motion = {
       id: `motion-${this.motionCounter.value++}`,
       type: template.type,
       title: template.title,
       filedBy: attorney.id,
+      filedAgainst: opposingParties[0],
       filingDate: new Date(),
       status: 'pending',
       legalStandard: template.legalStandard,
@@ -148,19 +150,14 @@ export class MotionProcessor extends ProceedingsBase {
       dispositive: template.type.includes('dismiss') || template.type.includes('summary-judgment'),
       pageCount: Math.floor(Math.random() * 10) + 5,
       attachments: [],
-      served_parties: this.getOpposingParties(attorney.id),
+      served_parties: opposingParties,
       certificate_of_service: true
     };
 
     this.pendingMotions.push(motion);
 
     // Add to court calendar
-    this.courtCalendar.scheduleMotionHearing(
-      motion, 
-      judge.id, 
-      attorney.id, 
-      this.getOpposingParties(attorney.id)[0] || 'opposing-counsel'
-    );
+    this.courtCalendar.scheduleMotionHearing(motion, judge.id);
 
     await this.generateAndRecordStatement(
       attorney,
@@ -206,7 +203,7 @@ export class MotionProcessor extends ProceedingsBase {
     }
 
     // Generate judge ruling (simplified, no LLM dependency)
-    const ruling = this.generateFallbackRuling(motion);
+    const ruling = this.generateFallbackRuling(motion, judge);
     motion.ruling = ruling;
     motion.status = ruling.decision;
 
@@ -257,18 +254,20 @@ export class MotionProcessor extends ProceedingsBase {
     return statements[Math.floor(Math.random() * statements.length)];
   }
 
-  generateFallbackRuling(motion: Motion): MotionRuling {
-    // Simple fallback logic when AI fails
-    const decision: MotionStatus = Math.random() > 0.6 ? 'granted' : 'denied';
-    
+  generateFallbackRuling(motion: Motion, judge: Participant): MotionRuling & { decision: 'granted' | 'denied' } {
+    const decision = Math.random() > 0.6 ? 'granted' : 'denied';
+
     return {
       id: `ruling-${this.transcriptCounter.value++}`,
-      motionId: motion.id,
+      judge: judge.id,
       decision,
       legal_reasoning: `The court has reviewed the motion and finds that it should be ${decision} based on the legal standards and evidence presented.`,
-      precedent_cases: [],
       rulingDate: new Date(),
-      effectiveDate: new Date()
+      factual_findings: [],
+      legal_conclusions: [],
+      appealable: motion.dispositive,
+      interlocutory: !motion.dispositive,
+      case_dispositive: motion.dispositive && decision === 'granted',
     };
   }
 
@@ -354,7 +353,7 @@ export class MotionProcessor extends ProceedingsBase {
       reasons.push("drawing upon substantial judicial experience");
     }
     
-    const personalityFactor = judge.quirks.includes('cites_precedent_frequently') 
+    const personalityFactor = judge.quirks.quotesLaw
       ? "and relevant case law" 
       : "and applicable legal standards";
     

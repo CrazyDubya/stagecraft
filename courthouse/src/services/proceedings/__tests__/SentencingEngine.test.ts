@@ -6,6 +6,7 @@ import { ProceedingEvent } from '../../ProceedingsEngine';
 import { CourtCalendar } from '../../CourtCalendar';
 import { OfficeManager } from '../../OfficeManager';
 import { Motion } from '../../../types/motions';
+import { EnhancedJudgeFactory } from '../../EnhancedJudgeFactory';
 import type { EnhancedJudgeProfile } from '../../../types/judge';
 
 describe('SentencingEngine', () => {
@@ -22,16 +23,19 @@ describe('SentencingEngine', () => {
   let mockOfficeManager: OfficeManager;
   let mockSidebarActive: { value: boolean };
 
-  const createMockParticipant = (role: string, id: string, name: string): Participant => ({
+  const createMockParticipant = (role: Participant['role'], id: string, name: string): Participant => ({
     id,
     name,
-    role: role as any,
+    role,
     aiControlled: true,
     personality: {
-      temperament: 'calm',
-      communicationStyle: 'direct',
-      decisionMaking: 'analytical',
-      stressResponse: 'composed'
+      assertiveness: 5,
+      empathy: 5,
+      analyticalThinking: 7,
+      emotionalStability: 7,
+      openness: 5,
+      conscientiousness: 7,
+      persuasiveness: 5
     },
     background: {
       age: 45,
@@ -41,24 +45,22 @@ describe('SentencingEngine', () => {
       personalHistory: 'Experienced judge',
       motivations: ['Justice']
     },
-    currentMood: 0
+    currentMood: 0,
+    knowledge: [],
+    objectives: [],
+    currentLocation: 'courtroom',
+    isPresent: true
   });
 
-  const createMockJudgeWithProfile = (id: string, name: string): Participant => {
-    const judge = createMockParticipant('judge', id, name);
-    (judge as any).enhancedProfile = {
-      attributes: {
-        strictness: 7,
-        empathy: 6,
-        fairness: 8,
-        patience: 7,
-        legalKnowledge: 9,
-        decisiveness: 8,
-        temperControl: 7,
-        impartiality: 9
-      }
-    } as EnhancedJudgeProfile;
-    return judge;
+  const createMockJudgeWithProfile = (id: string, name: string): Participant & { enhancedProfile: EnhancedJudgeProfile } => {
+    const profile = EnhancedJudgeFactory.createJudge(name);
+    return {
+      ...createMockParticipant('judge', id, name),
+      enhancedProfile: {
+        ...profile,
+        attributes: { ...profile.attributes, strictness: 7, empathy: 6, fairness: 8 },
+      },
+    };
   };
 
   beforeEach(() => {
@@ -66,8 +68,9 @@ describe('SentencingEngine', () => {
       id: 'test-case-1',
       title: 'Test Criminal Case',
       summary: 'Test case summary',
-      facts: 'Test facts',
+      facts: ['Test facts'],
       type: 'criminal',
+      legalSystem: 'common-law',
       participants: [
         createMockJudgeWithProfile('judge-1', 'Judge Smith'),
         createMockParticipant('prosecutor', 'prosecutor-1', 'ADA Johnson'),
@@ -93,11 +96,13 @@ describe('SentencingEngine', () => {
     mockAgents = new Map();
     mockSettings = {
       realtimeSpeed: 1,
-      autoAdvancePhases: false,
-      pauseBetweenPhases: true,
-      enableJudgeInterruptions: false,
+      autoProgress: false,
+      detailLevel: 'standard',
+      enableSidebar: false,
+      jurySize: 12,
+      allowUserIntervention: false,
       enableObjections: false,
-      showThinking: false
+      recordTranscript: true
     };
     mockEventQueue = [];
     mockCurrentSpeaker = { value: null };
@@ -105,7 +110,7 @@ describe('SentencingEngine', () => {
     mockMotionCounter = { value: 0 };
     mockPendingMotions = [];
     mockCourtCalendar = new CourtCalendar();
-    mockOfficeManager = new OfficeManager();
+    mockOfficeManager = new OfficeManager(mockAgents);
     mockSidebarActive = { value: false };
 
     sentencingEngine = new SentencingEngine(
@@ -216,7 +221,7 @@ describe('SentencingEngine', () => {
 
     it('should adjust sentence for strict judge', async () => {
       const strictJudge = createMockJudgeWithProfile('judge-strict', 'Judge Strict');
-      (strictJudge as any).enhancedProfile.attributes.strictness = 10;
+      strictJudge.enhancedProfile.attributes.strictness = 10;
       
       const sentence = await sentencingEngine.generateCriminalSentence(strictJudge);
       
@@ -225,8 +230,8 @@ describe('SentencingEngine', () => {
 
     it('should adjust sentence for empathetic judge', async () => {
       const empathicJudge = createMockJudgeWithProfile('judge-empathic', 'Judge Kind');
-      (empathicJudge as any).enhancedProfile.attributes.empathy = 10;
-      (empathicJudge as any).enhancedProfile.attributes.fairness = 10;
+      empathicJudge.enhancedProfile.attributes.empathy = 10;
+      empathicJudge.enhancedProfile.attributes.fairness = 10;
       
       const sentence = await sentencingEngine.generateCriminalSentence(empathicJudge);
       
@@ -399,7 +404,7 @@ describe('SentencingEngine', () => {
   describe('Judge Personality Impact', () => {
     it('should consider judge strictness in sentencing', async () => {
       const strictJudge = createMockJudgeWithProfile('judge-1', 'Judge Strict');
-      (strictJudge as any).enhancedProfile.attributes.strictness = 10;
+      strictJudge.enhancedProfile.attributes.strictness = 10;
       
       mockCase.participants[0] = strictJudge;
       const sentence = await sentencingEngine.generateCriminalSentence(strictJudge);
@@ -409,8 +414,8 @@ describe('SentencingEngine', () => {
 
     it('should consider judge empathy in sentencing', async () => {
       const empathicJudge = createMockJudgeWithProfile('judge-2', 'Judge Kind');
-      (empathicJudge as any).enhancedProfile.attributes.empathy = 10;
-      (empathicJudge as any).enhancedProfile.attributes.fairness = 8;
+      empathicJudge.enhancedProfile.attributes.empathy = 10;
+      empathicJudge.enhancedProfile.attributes.fairness = 8;
       
       mockCase.participants[0] = empathicJudge;
       const sentence = await sentencingEngine.generateCriminalSentence(empathicJudge);
@@ -420,9 +425,9 @@ describe('SentencingEngine', () => {
 
     it('should balance multiple judge attributes', async () => {
       const balancedJudge = createMockJudgeWithProfile('judge-3', 'Judge Balanced');
-      (balancedJudge as any).enhancedProfile.attributes.strictness = 5;
-      (balancedJudge as any).enhancedProfile.attributes.empathy = 5;
-      (balancedJudge as any).enhancedProfile.attributes.fairness = 8;
+      balancedJudge.enhancedProfile.attributes.strictness = 5;
+      balancedJudge.enhancedProfile.attributes.empathy = 5;
+      balancedJudge.enhancedProfile.attributes.fairness = 8;
       
       const sentence = await sentencingEngine.generateCriminalSentence(balancedJudge);
       

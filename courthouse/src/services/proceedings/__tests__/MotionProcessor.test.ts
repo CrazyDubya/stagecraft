@@ -7,6 +7,11 @@ import { CourtCalendar } from '../../CourtCalendar';
 import { OfficeManager } from '../../OfficeManager';
 import { Motion, MotionTemplate } from '../../../types/motions';
 
+const templateDefaults = {
+  typical_evidence: [], response_time_days: 14, typical_judicial_concerns: [],
+  best_practices: [], common_mistakes: [], sample_facts: '',
+} satisfies Partial<MotionTemplate>;
+
 describe('MotionProcessor', () => {
   let motionProcessor: MotionProcessor;
   let mockCase: Case;
@@ -21,16 +26,19 @@ describe('MotionProcessor', () => {
   let mockOfficeManager: OfficeManager;
   let mockSidebarActive: { value: boolean };
 
-  const createMockParticipant = (role: string, id: string, name: string): Participant => ({
+  const createMockParticipant = (role: Participant['role'], id: string, name: string): Participant => ({
     id,
     name,
-    role: role as any,
+    role,
     aiControlled: true,
     personality: {
-      temperament: 'calm',
-      communicationStyle: 'direct',
-      decisionMaking: 'analytical',
-      stressResponse: 'composed'
+      assertiveness: 5,
+      empathy: 5,
+      analyticalThinking: 7,
+      emotionalStability: 7,
+      openness: 5,
+      conscientiousness: 7,
+      persuasiveness: 5
     },
     background: {
       age: 35,
@@ -40,7 +48,11 @@ describe('MotionProcessor', () => {
       personalHistory: 'Experienced attorney',
       motivations: ['Justice']
     },
-    currentMood: 0
+    currentMood: 0,
+    knowledge: [],
+    objectives: [],
+    currentLocation: 'courtroom',
+    isPresent: true
   });
 
   beforeEach(() => {
@@ -48,8 +60,9 @@ describe('MotionProcessor', () => {
       id: 'test-case-1',
       title: 'Test Criminal Case',
       summary: 'Test case summary',
-      facts: 'Test facts',
+      facts: ['Test facts'],
       type: 'criminal',
+      legalSystem: 'common-law',
       participants: [
         createMockParticipant('judge', 'judge-1', 'Judge Smith'),
         createMockParticipant('prosecutor', 'prosecutor-1', 'ADA Johnson'),
@@ -65,11 +78,13 @@ describe('MotionProcessor', () => {
     mockAgents = new Map();
     mockSettings = {
       realtimeSpeed: 1,
-      autoAdvancePhases: false,
-      pauseBetweenPhases: true,
-      enableJudgeInterruptions: false,
+      autoProgress: false,
+      detailLevel: 'standard',
+      enableSidebar: false,
+      jurySize: 12,
+      allowUserIntervention: false,
       enableObjections: false,
-      showThinking: false
+      recordTranscript: true
     };
     mockEventQueue = [];
     mockCurrentSpeaker = { value: null };
@@ -77,7 +92,7 @@ describe('MotionProcessor', () => {
     mockMotionCounter = { value: 0 };
     mockPendingMotions = [];
     mockCourtCalendar = new CourtCalendar();
-    mockOfficeManager = new OfficeManager();
+    mockOfficeManager = new OfficeManager(mockAgents);
     mockSidebarActive = { value: false };
 
     motionProcessor = new MotionProcessor(
@@ -165,16 +180,16 @@ describe('MotionProcessor', () => {
 
   describe('selectMotionForAttorney', () => {
     const mockMotionTemplate: MotionTemplate = {
-      type: 'suppress-evidence',
+      ...templateDefaults,
+      type: 'motion-to-suppress-evidence',
       title: 'Motion to Suppress Evidence',
       description: 'Seeks to exclude unlawfully obtained evidence',
       applicableCaseTypes: ['criminal'],
       common_grounds: ['Fourth Amendment violation'],
       required_citations: ['Mapp v. Ohio'],
-      legalStandard: 'Preponderance of evidence',
+      legalStandard: 'preponderance-of-evidence',
       hearing_required: true,
       likelihood_of_success: 0.6,
-      typical_opposing_arguments: ['Good faith exception'],
       sample_argument: 'The evidence was obtained without a warrant',
       sample_relief: 'Exclude evidence from trial'
     };
@@ -192,7 +207,7 @@ describe('MotionProcessor', () => {
       const prosecutor = createMockParticipant('prosecutor', 'pros-1', 'Prosecutor');
       const discoveryMotion: MotionTemplate = {
         ...mockMotionTemplate,
-        type: 'discovery-compel',
+        type: 'motion-to-compel-discovery',
         title: 'Motion to Compel Discovery'
       };
       
@@ -212,7 +227,7 @@ describe('MotionProcessor', () => {
       const defense = createMockParticipant('defense-attorney', 'def-1', 'Defense');
       const dismissMotion: MotionTemplate = {
         ...mockMotionTemplate,
-        type: 'dismiss-case',
+        type: 'motion-to-dismiss-criminal',
         title: 'Motion to Dismiss'
       };
       
@@ -226,16 +241,16 @@ describe('MotionProcessor', () => {
 
   describe('generateMotionArgument', () => {
     const mockMotionTemplate: MotionTemplate = {
-      type: 'suppress-evidence',
+      ...templateDefaults,
+      type: 'motion-to-suppress-evidence',
       title: 'Motion to Suppress Evidence',
       description: 'Test description',
       applicableCaseTypes: ['criminal'],
       common_grounds: ['Fourth Amendment'],
       required_citations: [],
-      legalStandard: 'Preponderance',
+      legalStandard: 'preponderance-of-evidence',
       hearing_required: true,
       likelihood_of_success: 0.5,
-      typical_opposing_arguments: [],
       sample_argument: 'The evidence should be suppressed.',
       sample_relief: 'Exclude evidence'
     };
@@ -284,14 +299,14 @@ describe('MotionProcessor', () => {
   describe('generateOppositionResponse', () => {
     const mockMotion: Motion = {
       id: 'motion-1',
-      type: 'suppress-evidence',
+      type: 'motion-to-suppress-evidence',
       title: 'Motion to Suppress',
       filedBy: 'attorney-1',
       filingDate: new Date(),
       status: 'pending',
-      legalStandard: 'Preponderance',
+      legalStandard: 'preponderance-of-evidence',
       grounds: ['Fourth Amendment'],
-      factualBasis: 'Test basis',
+      factualBasis: ['Test basis'],
       legalCitations: [],
       hearingRequired: true,
       argument: 'Test argument',
@@ -343,6 +358,31 @@ describe('MotionProcessor', () => {
   });
 
   describe('Motion Lifecycle', () => {
+    it('files and calendars a motion, then records the judicial decision', async () => {
+      const [judge, prosecutor, defense] = mockCase.participants;
+      const template = motionProcessor.determineLikelyMotions()[0];
+      mockSettings.realtimeSpeed = 100_000;
+
+      await motionProcessor.fileMotion(defense, template, judge);
+
+      expect(mockPendingMotions).toHaveLength(1);
+      const motion = mockPendingMotions[0];
+      const events = mockCourtCalendar.getEventsByParticipant(prosecutor.id);
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        motionId: motion.id,
+        judge: judge.id,
+        participants: [defense.id, prosecutor.id],
+        date: expect.any(Date),
+        duration: 60,
+      });
+
+      await motionProcessor.processMotion(motion, judge);
+
+      expect(['granted', 'denied']).toContain(motion.status);
+      expect(motion.ruling).toMatchObject({ judge: judge.id, decision: motion.status });
+      expect(mockCase.rulings).toEqual([expect.objectContaining({ type: 'motion', decision: motion.status })]);
+    });
     it('should track motion counter', () => {
       expect(mockMotionCounter.value).toBe(0);
     });
@@ -377,7 +417,7 @@ describe('MotionProcessor', () => {
     });
 
     it('should handle unknown attorney role', () => {
-      const unknown = createMockParticipant('clerk', 'clerk-1', 'Clerk');
+      const unknown = createMockParticipant('court-clerk', 'clerk-1', 'Clerk');
       const result = motionProcessor.shouldAttorneyFileMotion(unknown);
       
       expect(result).toBe(false);
@@ -385,16 +425,16 @@ describe('MotionProcessor', () => {
 
     it('should handle motion template without sample argument', () => {
       const template: MotionTemplate = {
-        type: 'test-motion',
+        ...templateDefaults,
+        type: 'motion-for-continuance',
         title: 'Test Motion',
         description: 'Test',
         applicableCaseTypes: ['criminal'],
         common_grounds: [],
         required_citations: [],
-        legalStandard: 'Test',
+        legalStandard: 'preponderance-of-evidence',
         hearing_required: false,
         likelihood_of_success: 0.5,
-        typical_opposing_arguments: [],
         sample_argument: '',
         sample_relief: ''
       };
@@ -410,16 +450,16 @@ describe('MotionProcessor', () => {
   describe('Data Validation', () => {
     it('should validate motion structure', () => {
       const template: MotionTemplate = {
-        type: 'test',
+        ...templateDefaults,
+        type: 'motion-for-continuance',
         title: 'Test',
         description: 'Test',
         applicableCaseTypes: ['criminal'],
         common_grounds: [],
         required_citations: [],
-        legalStandard: 'Test',
+        legalStandard: 'preponderance-of-evidence',
         hearing_required: true,
         likelihood_of_success: 0.5,
-        typical_opposing_arguments: [],
         sample_argument: 'Test',
         sample_relief: 'Test'
       };

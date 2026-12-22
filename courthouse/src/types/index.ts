@@ -174,7 +174,7 @@ export interface Ruling {
   id: string;
   timestamp: Date;
   judge: string;
-  type: 'objection' | 'motion' | 'admissibility' | 'procedural';
+  type: 'objection' | 'motion' | 'admissibility' | 'procedural' | 'verdict';
   subject: string;
   decision: 'sustained' | 'overruled' | 'granted' | 'denied';
   reasoning?: string;
