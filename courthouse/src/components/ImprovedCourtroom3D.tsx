@@ -7,11 +7,13 @@ import {
   Sphere,
   Text,
   PerspectiveCamera,
-  Environment
+  Environment,
+  Lightformer
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { Participant } from '../types';
 import { useCourtroomStore } from '../store/useCourtroomStore';
+const courtroomFont = new URL('../assets/NotoSans-Regular.ttf', import.meta.url).href;
 
 interface Props {
   participants: Participant[];
@@ -311,7 +313,7 @@ const EnhancedAttorneyTable: React.FC<{
       )}
       
       {/* Table label */}
-      <Text
+      <Text font={courtroomFont}
         position={[0, 1.1, -0.8]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.2}
@@ -374,7 +376,7 @@ const EnhancedJuryBox: React.FC<{
           </Box>
           
           {/* Seat number */}
-          <Text
+          <Text font={courtroomFont}
             position={[0, 0.4, 0.4]}
             rotation={[-Math.PI / 3, 0, 0]}
             fontSize={0.1}
@@ -713,7 +715,9 @@ export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeak
         />
         
         {/* Environment mapping for natural lighting */}
-        <Environment preset="apartment" />
+        <Environment resolution={128}>
+          <Lightformer form="rect" position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 9, 1]} intensity={1.5} color="#fff2dd" />
+        </Environment>
         
         {/* Warm fog for depth */}
         <fog attach="fog" args={['#FFF8DC', 25, 60]} />
