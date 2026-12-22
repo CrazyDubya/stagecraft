@@ -1,4 +1,4 @@
-import { CriminalCharge, CrimeType, CrimeCategory } from '../types/caseTypes';
+import { CriminalCharge, CrimeType } from '../types/caseTypes';
 
 /**
  * New York State Criminal Charges based on New York Penal Law (NYPL)
@@ -6,7 +6,11 @@ import { CriminalCharge, CrimeType, CrimeCategory } from '../types/caseTypes';
  * Includes proper sentencing guidelines under NYS law
  */
 
-export interface NYSCriminalCharge extends CriminalCharge {
+type NYSCrimeType = CrimeType | 'murder-first' | 'murder-second' | 'manslaughter-first'
+  | 'robbery-first' | 'robbery-second' | 'robbery-third' | 'drug-possession-a1';
+
+export interface NYSCriminalCharge extends Omit<CriminalCharge, 'crimeType'> {
+  crimeType: NYSCrimeType;
   nyplSection: string;
   classification: 'A-I Felony' | 'A-II Felony' | 'B Felony' | 'C Felony' | 'D Felony' | 'E Felony' | 'A Misdemeanor' | 'B Misdemeanor' | 'Violation';
   determinateSentencing: boolean;
@@ -21,8 +25,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
   // ARTICLE 125 - HOMICIDE
   'murder-first': {
     id: 'murder-first-nys',
-    crimeType: 'murder-first' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'murder-first',
+    category: 'felony',
     classification: 'A-I Felony',
     title: 'Murder in the First Degree',
     description: 'Intentional murder with aggravating circumstances including murder of police officer, judge, witness, or during commission of specified felonies',
@@ -56,8 +60,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'murder-second': {
     id: 'murder-second-nys',
-    crimeType: 'murder-second' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'murder-second',
+    category: 'felony',
     classification: 'A-II Felony',
     title: 'Murder in the Second Degree',
     description: 'Intentional murder or depraved indifference murder',
@@ -85,8 +89,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'manslaughter-first': {
     id: 'manslaughter-first-nys',
-    crimeType: 'manslaughter-first' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'manslaughter-first',
+    category: 'felony',
     classification: 'B Felony',
     title: 'Manslaughter in the First Degree',
     description: 'Intentional killing under extreme emotional disturbance',
@@ -111,8 +115,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
   // ARTICLE 160 - ROBBERY
   'robbery-first': {
     id: 'robbery-first-nys',
-    crimeType: 'robbery-first' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'robbery-first',
+    category: 'felony',
     classification: 'B Felony',
     title: 'Robbery in the First Degree',
     description: 'Robbery with serious physical injury, deadly weapon, or dangerous instrument',
@@ -143,8 +147,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'robbery-second': {
     id: 'robbery-second-nys',
-    crimeType: 'robbery-second' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'robbery-second',
+    category: 'felony',
     classification: 'C Felony',
     title: 'Robbery in the Second Degree',
     description: 'Robbery aided by another person or causing physical injury',
@@ -168,8 +172,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'robbery-third': {
     id: 'robbery-third-nys',
-    crimeType: 'robbery-third' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'robbery-third',
+    category: 'felony',
     classification: 'D Felony',
     title: 'Robbery in the Third Degree',
     description: 'Forcible stealing of property',
@@ -192,8 +196,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
   // ARTICLE 220 - CONTROLLED SUBSTANCES
   'drug-possession-a1': {
     id: 'drug-possession-a1-nys',
-    crimeType: 'drug-possession-a1' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'drug-possession-a1',
+    category: 'felony',
     classification: 'A-I Felony',
     title: 'Criminal Possession of a Controlled Substance in the First Degree',
     description: 'Possession of large quantities of narcotics',
@@ -222,8 +226,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
   // ARTICLE 155 - LARCENY
   'grand-larceny-fourth': {
     id: 'grand-larceny-fourth-nys',
-    crimeType: 'theft-grand' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'theft-grand',
+    category: 'felony',
     classification: 'E Felony',
     title: 'Grand Larceny in the Fourth Degree',
     description: 'Theft of property exceeding $1,000 or specific items regardless of value',
@@ -250,8 +254,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'petit-larceny': {
     id: 'petit-larceny-nys',
-    crimeType: 'theft-petty' as CrimeType,
-    category: 'misdemeanor' as CrimeCategory,
+    crimeType: 'theft-petty',
+    category: 'misdemeanor',
     classification: 'A Misdemeanor',
     title: 'Petit Larceny',
     description: 'Theft of property not exceeding $1,000',
@@ -274,8 +278,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
   // ARTICLE 120 - ASSAULT
   'assault-first': {
     id: 'assault-first-nys',
-    crimeType: 'assault-aggravated' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'assault-aggravated',
+    category: 'felony',
     classification: 'B Felony',
     title: 'Assault in the First Degree',
     description: 'Assault causing serious physical injury with weapon or depraved indifference',
@@ -300,8 +304,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'assault-second': {
     id: 'assault-second-nys',
-    crimeType: 'assault-aggravated' as CrimeType,
-    category: 'felony' as CrimeCategory,
+    crimeType: 'assault-aggravated',
+    category: 'felony',
     classification: 'D Felony',
     title: 'Assault in the Second Degree',
     description: 'Assault causing serious physical injury or assault with weapon',
@@ -325,8 +329,8 @@ export const nysCriminalCharges: Record<string, NYSCriminalCharge> = {
 
   'assault-third': {
     id: 'assault-third-nys',
-    crimeType: 'assault-simple' as CrimeType,
-    category: 'misdemeanor' as CrimeCategory,
+    crimeType: 'assault-simple',
+    category: 'misdemeanor',
     classification: 'A Misdemeanor',
     title: 'Assault in the Third Degree',
     description: 'Intentional or reckless causing of physical injury',

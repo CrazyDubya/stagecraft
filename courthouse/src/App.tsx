@@ -34,7 +34,7 @@ function App() {
         legalSystem: realisticCase.legalSystem,
         summary: realisticCase.summary,
         facts: realisticCase.facts,
-        charges: realisticCase.criminal ? realisticCase.criminal.charges.map(c => c.title) : [],
+        charges: 'criminal' in realisticCase ? realisticCase.criminal.charges.map(c => c.title) : [],
         participants: realisticCase.participants,
         evidence: realisticCase.evidence,
         currentPhase: realisticCase.currentPhase,

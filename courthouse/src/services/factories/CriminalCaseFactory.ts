@@ -1,5 +1,5 @@
-import { Case, Participant } from '../../types';
-import { EnhancedCase } from '../../types/caseTypes';
+import type { Case, Participant } from '../../types';
+import type { CriminalCase } from '../../types/caseTypes';
 import { nysCriminalCharges, NYSCriminalCharge, generateNYSChargesFromFacts } from '../../data/NYSCriminalCharges';
 import { EvidenceFactory, EvidenceContext } from '../EvidenceFactory';
 import { WitnessFactory, DetailedWitness } from '../WitnessFactory';
@@ -11,7 +11,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
   /**
    * Generate a complete realistic NYS criminal case
    */
-  static generateNYSCriminalCase(caseType?: string): EnhancedCase {
+  static generateNYSCriminalCase(caseType?: string) {
     // Select case scenario
     const scenario = this.selectCaseScenario(caseType);
     
@@ -37,7 +37,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
     const allParticipants = this.generateAllParticipants(witnesses, scenario);
 
     // Create enhanced case structure
-    const enhancedCase: EnhancedCase = {
+    const enhancedCase = {
       id: `nys-criminal-${Date.now()}`,
       title: scenario.basicInfo.title,
       type: 'criminal',
@@ -61,6 +61,9 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
         capitalCase: charges.some(c => c.crimeType === 'murder-first'),
         juvenileDefendant: false,
         mentalHealthConcerns: scenario.narrative.mitigatingFactors?.includes('mental health') || false
+      } satisfies Omit<CriminalCase, 'charges' | 'defendantCustodyStatus'> & {
+        charges: NYSCriminalCharge[];
+        defendantCustodyStatus: 'released-bail' | 'remanded';
       },
       evidence: evidenceList,
       participants: allParticipants,
@@ -70,7 +73,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       // Additional metadata for realistic trial
       scenario: scenario,
       testimonySequences: this.generateAllTestimonySequences(witnesses, evidenceList)
-    };
+    } satisfies Case & { criminal: object; scenario: CaseScenario; testimonySequences: TestimonySequence[] };
 
     return enhancedCase;
   }

@@ -39,7 +39,7 @@ export type Location =
   | 'jury-room'
   | 'courthouse-lobby';
 
-export type EvidenceType = 'document' | 'image' | 'video' | 'audio' | 'physical' | 'testimony';
+export type EvidenceType = 'document' | 'image' | 'photograph' | 'video' | 'audio' | 'physical' | 'testimony';
 
 export type ObjectionType = 
   | 'relevance'
@@ -91,6 +91,7 @@ export interface PersonalityTraits {
   emotionalStability: number;
   openness: number;
   conscientiousness: number;
+  strictness?: number;
   persuasiveness: number;
 }
 

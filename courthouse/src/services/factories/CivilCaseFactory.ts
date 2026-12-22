@@ -1,5 +1,4 @@
-import { Participant } from '../../types';
-import { EnhancedCase } from '../../types/caseTypes';
+import type { Case, Participant } from '../../types';
 import { EvidenceFactory, EvidenceContext } from '../EvidenceFactory';
 import { WitnessFactory, DetailedWitness } from '../WitnessFactory';
 import { BaseScenarioFactory, CaseScenario } from './BaseScenarioFactory';
@@ -12,7 +11,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
   /**
    * Generate a complete realistic NYS civil case
    */
-  static generateNYSCivilCase(caseType?: string): EnhancedCase {
+  static generateNYSCivilCase(caseType?: string) {
     // Select civil case scenario
     const scenario = this.selectCivilCaseScenario(caseType);
     
@@ -35,7 +34,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
     const allParticipants = this.generateCivilParticipants(witnesses, scenario);
 
     // Create enhanced civil case structure
-    const enhancedCase: EnhancedCase = {
+    const enhancedCase = {
       id: `nys-civil-${Date.now()}`,
       title: scenario.basicInfo.title,
       type: 'civil',
@@ -73,7 +72,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
         expertDepositions: [],
         documentProduction: 'ongoing'
       }
-    };
+    } satisfies Case & { civil: object; discoveryStatus: object };
 
     return enhancedCase;
   }
