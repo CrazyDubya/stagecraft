@@ -97,6 +97,12 @@ npm run dev
   - Present evidence
   - Respond to questions
 
+### Louisiana Civil-Law Trial
+
+Select **Louisiana Civil-Law Trial** to play one fictional Orleans Parish negligence case. The simulation uses a petition and an exception of no cause of action, an Article 966 summary-judgment motion, and a stipulated six-person jury. It introduces the specific duty and elements for a fall at merchant premises. Five votes for either side are required for a verdict. A split without five votes records no judgment on the merits. NYC criminal and civil cases still use their existing rules.
+
+This is an educational simulation, not legal advice or a complete model of Louisiana procedure. It does not calculate damages or track real filing or appeal deadlines. Louisiana Legislature: [R.S. 9:2800.6](https://www.legis.la.gov/legis/Law.aspx?d=107268), [Civil Code art. 2315](https://www.legis.la.gov/legis/Law.aspx?d=109369), Code of Civil Procedure [art. 927](https://legis.la.gov/LEGIS/Law.aspx?d=112296), [art. 966](https://legis.la.gov/legis/Law.aspx?d=112309), [art. 1733](https://www.legis.la.gov/legis/Law.aspx?d=111291), [art. 1761](https://www.legis.la.gov/legis/Law.aspx?d=111297) and [art. 1797](https://www.legis.la.gov/legis/Law.aspx?d=111312).
+
 ### Creating Custom Cases
 The system supports custom case creation with:
 - Case type selection (criminal, civil, family, corporate, constitutional)

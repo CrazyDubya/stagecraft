@@ -27,6 +27,7 @@ import { MotionProcessor } from './proceedings/MotionProcessor';
 import { TrialExecutor } from './proceedings/TrialExecutor';
 import { SentencingEngine } from './proceedings/SentencingEngine';
 import { TrialPhaseManager } from './proceedings/TrialPhaseManager';
+import { LouisianaCourtroom } from './LouisianaCourtroom';
 
 export interface ProceedingEvent {
   type: 'speech' | 'objection' | 'ruling' | 'evidence' | 'phase-change' | 'sidebar' | 'recess';
@@ -49,6 +50,8 @@ export class ProceedingsEngine {
   private agents: Map<string, CourtroomAgent>;
   private settings: SimulationSettings;
   private isRunning: boolean = false;
+  private isComplete = false;
+  private louisianaCourtroom?: LouisianaCourtroom;
   private eventQueue: ProceedingEvent[] = [];
   private phaseHandlers: Map<ProceedingPhase, () => Promise<void>>;
   private currentSpeaker: { value: string | null } = { value: null };
@@ -135,6 +138,9 @@ export class ProceedingsEngine {
     // Instantiate specialized modules
     this.motionProcessor = new MotionProcessor(...sharedArgs);
     this.trialExecutor = new TrialExecutor(...sharedArgs);
+    if (this.currentCase.type === 'civil' && this.currentCase.legalSystem === 'civil-law' && this.currentCase.jurisdiction === 'louisiana') {
+      this.louisianaCourtroom = new LouisianaCourtroom(this.trialExecutor, ...sharedArgs);
+    }
     this.sentencingEngine = new SentencingEngine(...sharedArgs);
     this.trialPhaseManager = new TrialPhaseManager(
       this.motionProcessor,
@@ -156,13 +162,33 @@ export class ProceedingsEngine {
     this.phaseHandlers.set('jury-deliberation', () => this.trialPhaseManager.handleJuryDeliberation());
     this.phaseHandlers.set('verdict', () => this.trialPhaseManager.handleVerdict());
     this.phaseHandlers.set('sentencing', () => this.trialPhaseManager.handleSentencing());
+
+    const louisiana = this.louisianaCourtroom;
+    if (louisiana) {
+      this.phaseHandlers.set('case-preparation', () => louisiana.handleCasePreparation());
+      this.phaseHandlers.set('pre-trial', () => louisiana.handlePreTrial());
+      this.phaseHandlers.set('jury-selection', () => louisiana.handleJurySelection());
+      this.phaseHandlers.set('opening-statements', () => louisiana.handleOpeningStatements());
+      this.phaseHandlers.set('plaintiff-case', () => louisiana.handlePlaintiffCase());
+      this.phaseHandlers.set('defense-case', () => louisiana.handleDefenseCase());
+      this.phaseHandlers.set('closing-arguments', () => louisiana.handleClosingArguments());
+      this.phaseHandlers.set('jury-deliberation', () => louisiana.handleJuryDeliberation());
+      this.phaseHandlers.set('verdict', async () => {
+        await louisiana.handleVerdict();
+        this.isComplete = true;
+        this.isRunning = false;
+      });
+    }
+
   }
 
   async start(): Promise<void> {
+    if (this.isComplete) return;
     this.isRunning = true;
     
     while (this.isRunning && this.currentCase.currentPhase !== 'sentencing') {
       await this.processPhase();
+      if (!this.isRunning) break;
       
       if (this.settings.autoProgress) {
         await this.delay(1000 / this.settings.realtimeSpeed);
@@ -177,21 +203,31 @@ export class ProceedingsEngine {
   }
 
   async processPhase(): Promise<void> {
+    if (this.isComplete) return;
     const handler = this.phaseHandlers.get(this.currentCase.currentPhase);
     if (handler) {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
         console.log(`🎬 Starting phase: ${this.currentCase.currentPhase}`);
         await Promise.race([
           handler(),
           new Promise<void>((_, reject) => 
-            setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)), 120000)
+            timeout = setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)), 120000)
           )
         ]);
         console.log(`✅ Completed phase: ${this.currentCase.currentPhase}`);
       } catch (error) {
         console.error(`❌ Error in phase ${this.currentCase.currentPhase}:`, error);
         // Skip to next phase on error to prevent hanging
-        this.skipToNextPhase();
+        if (this.louisianaCourtroom) {
+          // A failed Louisiana phase cannot be skipped into an unsupported verdict.
+          this.isRunning = false;
+          this.eventQueue.push({ type: 'phase-change', content: `Louisiana simulation paused: ${this.currentCase.currentPhase} did not finish.` });
+        } else {
+          this.skipToNextPhase();
+        }
+      } finally {
+        clearTimeout(timeout);
       }
     } else {
       console.error(`⚠️  No handler found for phase: ${this.currentCase.currentPhase}`);
@@ -253,6 +289,10 @@ export class ProceedingsEngine {
 
   getCurrentPhase(): ProceedingPhase {
     return this.currentCase.currentPhase;
+  }
+
+  isFinished(): boolean {
+    return this.isComplete;
   }
 
   isActive(): boolean {

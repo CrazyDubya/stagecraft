@@ -109,6 +109,7 @@ export interface Case {
   title: string;
   type: CaseType;
   legalSystem: LegalSystem;
+  jurisdiction?: 'louisiana';
   summary: string;
   facts: string[];
   charges?: string[];

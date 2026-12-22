@@ -11,6 +11,7 @@ import { Case, Participant, Evidence } from './types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EnhancedJudgeFactory } from './services/EnhancedJudgeFactory';
 import { CaseScenarioFactory } from './services/CaseScenarioFactory';
+import { createLouisianaScenario, LOUISIANA_CASE_ID } from './services/factories/LouisianaScenarioFactory';
 
 function App() {
   const { currentCase, setCurrentCase, activeSpeaker, showValuationPanel, setShowValuationPanel } = useCourtroomStore();
@@ -23,6 +24,12 @@ function App() {
       // Add delay to show loading state
       await new Promise(resolve => setTimeout(resolve, 1000));
       
+      if (caseType === LOUISIANA_CASE_ID) {
+        setCurrentCase(createLouisianaScenario());
+        setShowSetup(false);
+        return;
+      }
+
       // Generate case based on type and category
       const realisticCase = CaseScenarioFactory.generateReplacementCase(caseType, category);
     
@@ -67,7 +74,7 @@ function App() {
               </h1>
               {currentCase && (
                 <p className="text-gray-400 mt-1">
-                  {currentCase.title} - {currentCase.type.charAt(0).toUpperCase() + currentCase.type.slice(1)} Case
+                  {currentCase.title} - {currentCase.jurisdiction === 'louisiana' ? 'Louisiana Civil-Law Simulation' : `${currentCase.type.charAt(0).toUpperCase() + currentCase.type.slice(1)} Case`}
                 </p>
               )}
             </div>
@@ -92,6 +99,7 @@ function App() {
               {currentCase && (
                 <ImprovedCourtroom3D 
                   participants={currentCase.participants}
+                  isCivil={currentCase.type === 'civil'}
                   activeSpeaker={activeSpeaker || undefined}
                 />
               )}
@@ -108,7 +116,7 @@ function App() {
           <MobileSidebarFAB side="right" />
 
           {/* LLM Status Indicator - Fixed position overlay */}
-          <LLMStatusIndicator />
+          {currentCase?.jurisdiction !== 'louisiana' && <LLMStatusIndicator />}
 
           {/* Economic Valuation Modal */}
           <AnimatePresence>

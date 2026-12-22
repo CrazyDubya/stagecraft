@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useCourtroomStore } from '../store/useCourtroomStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TranscriptEntry } from '../types';
+import { HiChatAlt, HiExclamation, HiPaperClip, HiQuestionMarkCircle, HiScale, HiSpeakerphone } from 'react-icons/hi';
 
 export const TranscriptViewer: React.FC = () => {
   const { currentCase } = useCourtroomStore();
@@ -30,16 +31,18 @@ export const TranscriptViewer: React.FC = () => {
     return colors[role] || 'text-gray-300';
   };
 
-  const getEntryIcon = (type: TranscriptEntry['type']): string => {
-    const icons: Record<TranscriptEntry['type'], string> = {
-      'statement': '💬',
-      'question': '❓',
-      'objection': '⚠️',
-      'ruling': '⚖️',
-      'exhibit': '📎',
-      'sidebar': '🤐',
-    };
-    return icons[type] || '💬';
+  const entryIcons = {
+    statement: HiChatAlt,
+    question: HiQuestionMarkCircle,
+    objection: HiExclamation,
+    ruling: HiScale,
+    exhibit: HiPaperClip,
+    sidebar: HiSpeakerphone,
+  } satisfies Record<TranscriptEntry['type'], typeof HiChatAlt>;
+
+  const renderEntryIcon = (type: TranscriptEntry['type']) => {
+    const Icon = entryIcons[type] || HiChatAlt;
+    return <Icon aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-gray-400" />;
   };
 
   return (
@@ -72,7 +75,7 @@ export const TranscriptViewer: React.FC = () => {
               }`}
             >
               <div className="flex items-start gap-2">
-                <span className="text-xl mt-1">{getEntryIcon(entry.type)}</span>
+                {renderEntryIcon(entry.type)}
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`font-semibold ${getRoleColor(entry.role)}`}>

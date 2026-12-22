@@ -18,6 +18,7 @@ const courtroomFont = new URL('../assets/NotoSans-Regular.ttf', import.meta.url)
 interface Props {
   participants: Participant[];
   activeSpeaker?: string;
+  isCivil?: boolean;
 }
 
 // Enhanced lighting setup with dynamic spotlights
@@ -622,7 +623,7 @@ const CourtroomStructure: React.FC = () => {
   );
 };
 
-export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeaker }) => {
+export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeaker, isCivil = false }) => {
   const { activeLLMAgents, isProcessingAI, currentAIOperation } = useCourtroomStore();
   
   const getActiveParticipantRole = (speakerId: string): string => {
@@ -679,9 +680,9 @@ export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeak
         {/* Attorney tables with proper labeling */}
         <EnhancedAttorneyTable 
           position={[-3, 0, -2]} 
-          label="PROSECUTION"
-          isActive={activeRole === 'prosecutor'}
-          isThinking={thinkingRoles.includes('prosecutor')}
+          label={isCivil ? 'PLAINTIFF' : 'PROSECUTION'}
+          isActive={activeRole === (isCivil ? 'plaintiff-attorney' : 'prosecutor')}
+          isThinking={thinkingRoles.includes(isCivil ? 'plaintiff-attorney' : 'prosecutor')}
         />
         <EnhancedAttorneyTable 
           position={[3, 0, -2]} 

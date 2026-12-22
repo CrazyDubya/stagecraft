@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCourtroomStore } from '../store/useCourtroomStore';
+import { LOUISIANA_JURY_SIZE } from '../services/factories/LouisianaScenarioFactory';
 import { ParticipantRole, LLMProvider, ObjectionType } from '../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -71,6 +72,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 export const ControlPanel: React.FC = () => {
   const {
     currentCase,
+    proceedingsEngine,
     userRole,
     simulationSettings,
     isSimulationRunning,
@@ -91,6 +93,9 @@ export const ControlPanel: React.FC = () => {
     exportTranscript,
     toggleValuationPanel,
   } = useCourtroomStore();
+
+  const isLouisiana = currentCase?.jurisdiction === 'louisiana';
+  const isFinished = isLouisiana && proceedingsEngine?.isFinished();
 
   const [userInput, setUserInput] = useState('');
   const [selectedObjection, setSelectedObjection] = useState<ObjectionType>('relevance');
@@ -207,7 +212,7 @@ export const ControlPanel: React.FC = () => {
       transition={{ duration: 0.5 }}
     >
       {!isIconOnly && (
-        <h2 className="text-2xl font-bold mb-6">Simulation Controls</h2>
+        <h2 className="pr-10 text-xl font-bold mb-6">Simulation Controls</h2>
       )}
       
       {/* Current Phase Status */}
@@ -219,12 +224,12 @@ export const ControlPanel: React.FC = () => {
       >
         <div className="space-y-2">
           <p className="text-yellow-400 text-xl capitalize">
-            {currentCase?.currentPhase.replace('-', ' ') || 'Not Started'}
+            {isFinished ? 'Trial Complete' : currentCase?.currentPhase.replace('-', ' ') || 'Not Started'}
           </p>
           
           {/* Phase Description */}
           <div className="text-sm text-gray-400 bg-gray-800 p-2 rounded">
-            {getPhaseDescription(currentCase?.currentPhase)}
+            {isFinished ? 'The Louisiana trial has ended. See the transcript for the outcome.' : getPhaseDescription(currentCase?.currentPhase)}
           </div>
           
           {/* Auto Mode Status */}
@@ -281,6 +286,9 @@ export const ControlPanel: React.FC = () => {
         isIconOnly={isIconOnly}
         defaultOpen={!isIconOnly}
       >
+        {isLouisiana ? (
+          <p className="text-sm text-gray-300">You can observe this scripted trial and control its pace.</p>
+        ) : (
         <div className="space-y-3">
           <select
             value={userRole || ''}
@@ -308,6 +316,7 @@ export const ControlPanel: React.FC = () => {
             </div>
           )}
         </div>
+        )}
       </CollapsibleSection>
 
       {/* Simulation Speed */}
@@ -378,11 +387,14 @@ export const ControlPanel: React.FC = () => {
           type="number"
           min="6"
           max="12"
-          value={simulationSettings.jurySize}
+          value={isLouisiana ? LOUISIANA_JURY_SIZE : simulationSettings.jurySize}
           onChange={(e) => updateSimulationSettings({ jurySize: parseInt(e.target.value) })}
           className="w-full p-2 bg-gray-800 border border-gray-700 rounded text-sm"
-          disabled={isSimulationRunning}
+          disabled={isSimulationRunning || isLouisiana}
         />
+        {isLouisiana && (
+          <p className="mt-2 text-xs text-gray-400">The parties stipulated to six jurors for this case.</p>
+        )}
       </CollapsibleSection>
 
       {/* Simulation Controls */}
@@ -395,7 +407,7 @@ export const ControlPanel: React.FC = () => {
         <div className="space-y-2">
           <button
             onClick={startSimulation}
-            disabled={isSimulationRunning || !currentCase}
+            disabled={isSimulationRunning || !currentCase || isFinished}
             className="w-full py-2 px-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 rounded transition-colors text-sm flex items-center justify-center space-x-2"
           >
             <HiPlay className="w-4 h-4" />
@@ -424,7 +436,7 @@ export const ControlPanel: React.FC = () => {
           
           <button
             onClick={nextPhase}
-            disabled={isSimulationRunning || !currentCase}
+            disabled={isSimulationRunning || !currentCase || isFinished}
             className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 rounded transition-colors text-sm"
           >
             Next Phase
@@ -433,7 +445,7 @@ export const ControlPanel: React.FC = () => {
       </CollapsibleSection>
 
       {/* User Actions */}
-      {userRole && userRole !== 'observer' && userRole !== 'jury-member' && (
+      {!isLouisiana && userRole && userRole !== 'observer' && userRole !== 'jury-member' && (
         <CollapsibleSection
           title="Your Actions"
           icon={<HiMicrophone className="w-5 h-5" />}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { LOUISIANA_CASE_ID } from '../services/factories/LouisianaScenarioFactory';
 import { 
   HiScale, 
   HiLightningBolt, 
@@ -91,6 +92,17 @@ const caseTypes: CaseType[] = [
   
   // Civil Cases
   {
+    id: LOUISIANA_CASE_ID,
+    title: 'Louisiana Civil-Law Trial',
+    category: 'civil',
+    description: 'Try a fictional Orleans Parish negligence case with a stipulated six-person jury.',
+    icon: HiScale,
+    difficulty: 'beginner',
+    estimatedDuration: 'Varies by speed',
+    participants: 12,
+    keyFeatures: ['Civil Code', 'Pre-trial exception', 'Five-vote verdict']
+  },
+  {
     id: 'personal-injury',
     title: 'Personal Injury',
     category: 'civil',
@@ -172,7 +184,8 @@ export const CaseSelector: React.FC<CaseSelectorProps> = ({
   });
 
   const handleRandomCase = () => {
-    const randomCase = caseTypes[Math.floor(Math.random() * caseTypes.length)];
+    const nyCases = caseTypes.filter(caseType => caseType.id !== LOUISIANA_CASE_ID);
+    const randomCase = nyCases[Math.floor(Math.random() * nyCases.length)];
     onCaseGenerate(randomCase.id, randomCase.category);
   };
 
@@ -190,7 +203,7 @@ export const CaseSelector: React.FC<CaseSelectorProps> = ({
             Select Trial Case
           </h1>
           <p className="text-xl text-gray-400 mb-6">
-            Choose from realistic NYC criminal and civil cases with actual NYS law
+            Choose an NYC criminal or civil case, or try a distinct Louisiana civil-law simulation.
           </p>
           
           {/* Random Case Button */}
@@ -261,7 +274,7 @@ export const CaseSelector: React.FC<CaseSelectorProps> = ({
                   </div>
                 </div>
                 <h3 className="text-xl font-bold text-white">{caseType.title}</h3>
-                <span className="inline-block px-2 py-1 bg-white bg-opacity-20 rounded-full text-xs uppercase tracking-wide">
+                <span className="inline-block px-2 py-1 bg-white/20 rounded-full text-xs uppercase tracking-wide">
                   {caseType.category}
                 </span>
               </div>
@@ -302,6 +315,7 @@ export const CaseSelector: React.FC<CaseSelectorProps> = ({
                 {/* Generate Button */}
                 <motion.button
                   onClick={() => onCaseGenerate(caseType.id, caseType.category)}
+                  aria-label={isGenerating ? undefined : `Generate ${caseType.title}`}
                   disabled={isGenerating}
                   className="w-full py-2 px-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded font-semibold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   whileHover={{ scale: 1.02 }}
