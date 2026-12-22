@@ -50,9 +50,11 @@ export abstract class BaseScenarioFactory {
       personality: witness.personality,
       background: witness.background,
       currentMood: witness.currentMood,
-      knowledge: witness.knowledge,
+      knowledge: [...witness.knowledge.directObservations, ...(witness.knowledge.expertKnowledge ?? [])],
+      detailedWitness: witness,
       objectives: witness.objectives,
-      currentLocation: 'courtroom'
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 
@@ -71,14 +73,13 @@ export abstract class BaseScenarioFactory {
       jurors.push({
         id: `juror-${i + 1}`,
         name: jurorNames[i],
-        role: 'juror',
+        role: 'jury-member',
         aiControlled: true,
         llmProvider: {
           provider: 'ollama',
           model: 'qwen2.5:3b',
-          baseUrl: 'http://localhost:11434',
-          temperature: 0.6,
-          maxRetries: 3
+          endpoint: 'http://localhost:11434',
+          temperature: 0.6
         },
         personality: {
           assertiveness: Math.floor(Math.random() * 4) + 4,
@@ -98,7 +99,9 @@ export abstract class BaseScenarioFactory {
         },
         currentMood: 0.6,
         knowledge: ['Basic legal concepts', 'Jury instructions'],
-        objectives: ['Evaluate evidence fairly', 'Follow judge\'s instructions', 'Reach just verdict']
+        objectives: ['Evaluate evidence fairly', 'Follow judge\'s instructions', 'Reach just verdict'],
+        currentLocation: 'courtroom',
+        isPresent: true
       });
     }
 
@@ -117,9 +120,8 @@ export abstract class BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.5,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.5
       },
       personality: {
         assertiveness: 6,
@@ -139,7 +141,9 @@ export abstract class BaseScenarioFactory {
       },
       currentMood: 0.75,
       knowledge: ['Court procedures', 'Legal documentation', 'Case management'],
-      objectives: ['Maintain accurate records', 'Support judge and attorneys', 'Ensure procedural compliance']
+      objectives: ['Maintain accurate records', 'Support judge and attorneys', 'Ensure procedural compliance'],
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 
@@ -155,9 +159,8 @@ export abstract class BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.5,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.5
       },
       personality: {
         assertiveness: 8,
@@ -177,7 +180,9 @@ export abstract class BaseScenarioFactory {
       },
       currentMood: 0.8,
       knowledge: ['Security procedures', 'Court protocols', 'Crowd control'],
-      objectives: ['Maintain courtroom security', 'Protect all participants', 'Ensure order']
+      objectives: ['Maintain courtroom security', 'Protect all participants', 'Ensure order'],
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 

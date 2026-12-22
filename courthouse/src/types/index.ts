@@ -1,3 +1,5 @@
+import type { DetailedWitness } from '../services/WitnessFactory';
+
 export type LegalSystem = 'common-law' | 'civil-law' | 'religious' | 'customary' | 'mixed';
 
 export type CaseType = 'criminal' | 'civil' | 'family' | 'corporate' | 'constitutional';
@@ -70,11 +72,12 @@ export interface Participant {
   name: string;
   role: ParticipantRole;
   aiControlled: boolean;
-  llmProvider?: LLMProvider;
+  llmProvider?: LLMConfig;
   personality: PersonalityTraits;
   background: Background;
   currentMood: number;
   knowledge: string[];
+  detailedWitness?: DetailedWitness;
   objectives: string[];
   enhancedProfile?: any; // Enhanced judge profile when role is 'judge'
   currentLocation: Location;

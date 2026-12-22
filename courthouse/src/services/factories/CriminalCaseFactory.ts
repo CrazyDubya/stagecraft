@@ -366,7 +366,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
     const participants: Participant[] = [];
 
     // Add witnesses as participants
-    participants.push(...witnesses);
+    participants.push(...witnesses.map(witness => this.convertWitnessToParticipant(witness)));
 
     // Add attorneys
     participants.push(this.generateProsecutor(scenario));
@@ -403,9 +403,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'llama3.2:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.7,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.7
       },
       personality: {
         assertiveness: 9,
@@ -455,9 +454,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.8,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.8
       },
       personality: {
         assertiveness: 8,
@@ -507,9 +505,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 8,
@@ -561,9 +558,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 4,
@@ -583,7 +579,9 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       },
       currentMood: 0.3, // Anxious about trial
       knowledge: ['Basic legal rights', 'Facts of the case', 'Personal history'],
-      objectives: ['Prove innocence', 'Avoid prison', 'Clear name']
+      objectives: ['Prove innocence', 'Avoid prison', 'Clear name'],
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 
