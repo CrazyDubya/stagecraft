@@ -35,7 +35,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/three": "^0.179.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "axios": "^1.20.0",
+    "axios": "1.22.0",
     "framer-motion": "^12.23.12",
     "ollama": "^0.5.17",
     "openai": "^5.13.1",
