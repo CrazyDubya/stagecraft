@@ -1,0 +1,19 @@
+[Unit]
+Description=Courthouse frontend and model proxy (loopback only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/courthouse-proxy/tailnet_model_proxy.py
+Environment=ALLOWED_HOST=instance-20260131-0026.tail19a11f.ts.net:8450
+LoadCredential=inception:/etc/courthouse/inception.key
+DynamicUser=yes
+StateDirectory=courthouse-proxy
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

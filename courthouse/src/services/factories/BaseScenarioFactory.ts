@@ -1,5 +1,6 @@
 import { Participant } from '../../types';
 import { DetailedWitness } from '../WitnessFactory';
+import { OLLAMA_URL } from '../../config/modelEndpoint';
 
 export interface CaseScenario {
   basicInfo: {
@@ -78,7 +79,7 @@ export abstract class BaseScenarioFactory {
         llmProvider: {
           provider: 'ollama',
           model: 'qwen2.5:3b',
-          endpoint: 'http://localhost:11434',
+          endpoint: OLLAMA_URL,
           temperature: 0.6
         },
         personality: {
@@ -120,7 +121,7 @@ export abstract class BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.5
       },
       personality: {
@@ -159,7 +160,7 @@ export abstract class BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.5
       },
       personality: {

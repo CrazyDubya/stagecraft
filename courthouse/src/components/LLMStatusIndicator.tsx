@@ -13,6 +13,7 @@ import {
 } from 'react-icons/hi';
 import { useCourtroomStore } from '../store/useCourtroomStore';
 import { ParticipantRole } from '../types';
+import { OLLAMA_URL } from '../config/modelEndpoint';
 
 interface AgentStatus {
   id: string;
@@ -73,7 +74,7 @@ export const LLMStatusIndicator: React.FC = () => {
   const pingOllamaServer = async () => {
     const startTime = Date.now();
     try {
-      const response = await fetch('http://localhost:11434/api/version', {
+      const response = await fetch(`${OLLAMA_URL}/api/version`, {
         method: 'GET',
         signal: AbortSignal.timeout(5000)
       });

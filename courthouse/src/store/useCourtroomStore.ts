@@ -12,6 +12,7 @@ import {
 } from '../types';
 import type { EconomicValuation } from '../types/caseTypes';
 import { ProceedingsEngine, ProceedingEvent } from '../services/ProceedingsEngine';
+import { OLLAMA_URL } from '../config/modelEndpoint';
 
 interface CourtroomState {
   currentCase: Case | null;
@@ -132,7 +133,7 @@ export const useCourtroomStore = create<CourtroomState>()(
         ['ollama', {
           provider: 'Ollama',
           status: 'disconnected',
-          url: 'http://localhost:11434',
+          url: OLLAMA_URL,
           lastPing: new Date(),
           responseTime: 0
         }]

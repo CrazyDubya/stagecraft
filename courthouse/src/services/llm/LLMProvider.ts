@@ -2,6 +2,7 @@ import { LLMConfig, LLMProvider as LLMProviderType } from '../../types';
 import OpenAI from 'openai';
 import { Ollama } from 'ollama';
 import axios from 'axios';
+import { OLLAMA_URL } from '../../config/modelEndpoint';
 
 export interface LLMMessage {
   role: 'system' | 'user' | 'assistant';
@@ -139,7 +140,7 @@ export class OllamaProvider extends BaseLLMProvider {
   constructor(config: LLMConfig) {
     super(config);
     this.client = new Ollama({
-      host: config.endpoint || 'http://localhost:11434',
+      host: config.endpoint || OLLAMA_URL,
     });
   }
 

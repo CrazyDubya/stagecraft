@@ -160,7 +160,15 @@ export class ProceedingsEngine {
     this.phaseHandlers.set('defense-case', () => this.trialPhaseManager.handleDefenseCase());
     this.phaseHandlers.set('closing-arguments', () => this.trialPhaseManager.handleClosingArguments());
     this.phaseHandlers.set('jury-deliberation', () => this.trialPhaseManager.handleJuryDeliberation());
-    this.phaseHandlers.set('verdict', () => this.trialPhaseManager.handleVerdict());
+    this.phaseHandlers.set('verdict', async () => {
+      await this.trialPhaseManager.handleVerdict();
+      // Only a guilty verdict moves on to sentencing. Otherwise the trial is over;
+      // without this the verdict phase repeats forever.
+      if (this.currentCase.currentPhase === 'verdict') {
+        this.isComplete = true;
+        this.isRunning = false;
+      }
+    });
     this.phaseHandlers.set('sentencing', () => this.trialPhaseManager.handleSentencing());
 
     const louisiana = this.louisianaCourtroom;
@@ -212,7 +220,9 @@ export class ProceedingsEngine {
         await Promise.race([
           handler(),
           new Promise<void>((_, reject) => 
-            timeout = setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)), 120000)
+            timeout = setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)),
+            // Louisiana phases wait on many model calls, each with its own timeout.
+            this.louisianaCourtroom ? 900000 : 120000)
           )
         ]);
         console.log(`✅ Completed phase: ${this.currentCase.currentPhase}`);
