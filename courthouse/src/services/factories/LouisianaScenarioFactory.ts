@@ -61,3 +61,10 @@ export function createLouisianaScenario(): Case {
     currentPhase: 'case-preparation', transcript: [], rulings: [],
   };
 }
+
+/** What each speaker personally knows. A witness is given only their own entry. All fictional. */
+export const LOUISIANA_KNOWLEDGE: Record<string, string> = {
+  'plaintiff-1': 'You are Remy Boudreaux. You fell near the cooler at about 2:35 PM. You were holding your phone and looking for an item on the shelves. You did not see a warning sign before you fell. You hurt your knee and lower back, went to an emergency room that day, then had eight physical therapy visits. Medical bills total $9,800 and you lost $1,600 in wages. You saw a doctor once for back soreness in 2024.',
+  'witness-1': 'You are Jordan Guidry, a stock clerk at the market. You saw water by the cooler and wrote it in the maintenance log at 2:05 PM, then told the shift lead. You were called to a register and did not mop it. You saw a yellow sign at some point that afternoon but cannot say whether it was out before the fall.',
+  'defendant-1': 'You are the store manager and speak for Cypress Market. The shift lead told you a sign was put out before the fall, but you did not see it placed and nobody recorded the time. The cooler had leaked once the week before. The store has no written cleanup timetable. You saw the customer holding a phone right after the fall.',
+};

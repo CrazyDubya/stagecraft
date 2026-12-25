@@ -2,6 +2,7 @@ import type { Case, Participant } from '../../types';
 import { EvidenceFactory, EvidenceContext } from '../EvidenceFactory';
 import { WitnessFactory, DetailedWitness } from '../WitnessFactory';
 import { BaseScenarioFactory, CaseScenario } from './BaseScenarioFactory';
+import { OLLAMA_URL } from '../../config/modelEndpoint';
 
 /**
  * Civil case scenario factory for generating realistic NYS civil cases
@@ -311,7 +312,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.8
       },
       personality: {
@@ -362,7 +363,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.8
       },
       personality: {
@@ -413,7 +414,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.6
       },
       personality: {
@@ -466,7 +467,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        endpoint: 'http://localhost:11434',
+        endpoint: OLLAMA_URL,
         temperature: 0.6
       },
       personality: {

@@ -287,7 +287,7 @@ export const ControlPanel: React.FC = () => {
         defaultOpen={!isIconOnly}
       >
         {isLouisiana ? (
-          <p className="text-sm text-gray-300">You can observe this scripted trial and control its pace.</p>
+          <p className="text-sm text-gray-300">You can observe this trial and control its pace. A language model argues, testifies and votes; fixed rules apply Louisiana law.</p>
         ) : (
         <div className="space-y-3">
           <select

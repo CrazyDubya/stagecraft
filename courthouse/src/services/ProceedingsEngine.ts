@@ -212,7 +212,9 @@ export class ProceedingsEngine {
         await Promise.race([
           handler(),
           new Promise<void>((_, reject) => 
-            timeout = setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)), 120000)
+            timeout = setTimeout(() => reject(new Error(`Phase ${this.currentCase.currentPhase} timeout`)),
+            // Louisiana phases wait on many model calls, each with its own timeout.
+            this.louisianaCourtroom ? 900000 : 120000)
           )
         ]);
         console.log(`✅ Completed phase: ${this.currentCase.currentPhase}`);
