@@ -1,5 +1,5 @@
-import { Case, Participant } from '../../types';
-import { EnhancedCase } from '../../types/caseTypes';
+import type { Case, Participant } from '../../types';
+import type { CriminalCase } from '../../types/caseTypes';
 import { nysCriminalCharges, NYSCriminalCharge, generateNYSChargesFromFacts } from '../../data/NYSCriminalCharges';
 import { EvidenceFactory, EvidenceContext } from '../EvidenceFactory';
 import { WitnessFactory, DetailedWitness } from '../WitnessFactory';
@@ -11,7 +11,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
   /**
    * Generate a complete realistic NYS criminal case
    */
-  static generateNYSCriminalCase(caseType?: string): EnhancedCase {
+  static generateNYSCriminalCase(caseType?: string) {
     // Select case scenario
     const scenario = this.selectCaseScenario(caseType);
     
@@ -37,7 +37,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
     const allParticipants = this.generateAllParticipants(witnesses, scenario);
 
     // Create enhanced case structure
-    const enhancedCase: EnhancedCase = {
+    const enhancedCase = {
       id: `nys-criminal-${Date.now()}`,
       title: scenario.basicInfo.title,
       type: 'criminal',
@@ -61,6 +61,9 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
         capitalCase: charges.some(c => c.crimeType === 'murder-first'),
         juvenileDefendant: false,
         mentalHealthConcerns: scenario.narrative.mitigatingFactors?.includes('mental health') || false
+      } satisfies Omit<CriminalCase, 'charges' | 'defendantCustodyStatus'> & {
+        charges: NYSCriminalCharge[];
+        defendantCustodyStatus: 'released-bail' | 'remanded';
       },
       evidence: evidenceList,
       participants: allParticipants,
@@ -70,7 +73,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       // Additional metadata for realistic trial
       scenario: scenario,
       testimonySequences: this.generateAllTestimonySequences(witnesses, evidenceList)
-    };
+    } satisfies Case & { criminal: object; scenario: CaseScenario; testimonySequences: TestimonySequence[] };
 
     return enhancedCase;
   }
@@ -366,7 +369,7 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
     const participants: Participant[] = [];
 
     // Add witnesses as participants
-    participants.push(...witnesses);
+    participants.push(...witnesses.map(witness => this.convertWitnessToParticipant(witness)));
 
     // Add attorneys
     participants.push(this.generateProsecutor(scenario));
@@ -403,9 +406,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'llama3.2:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.7,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.7
       },
       personality: {
         assertiveness: 9,
@@ -455,9 +457,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.8,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.8
       },
       personality: {
         assertiveness: 8,
@@ -507,9 +508,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 8,
@@ -561,9 +561,8 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 4,
@@ -583,7 +582,9 @@ export class CriminalCaseFactory extends BaseScenarioFactory {
       },
       currentMood: 0.3, // Anxious about trial
       knowledge: ['Basic legal rights', 'Facts of the case', 'Personal history'],
-      objectives: ['Prove innocence', 'Avoid prison', 'Clear name']
+      objectives: ['Prove innocence', 'Avoid prison', 'Clear name'],
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 

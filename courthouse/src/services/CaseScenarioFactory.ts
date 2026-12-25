@@ -1,4 +1,3 @@
-import { EnhancedCase } from '../types/caseTypes';
 import { CriminalCaseFactory } from './factories/CriminalCaseFactory';
 import { CivilCaseFactory } from './factories/CivilCaseFactory';
 
@@ -21,7 +20,7 @@ export class CaseScenarioFactory {
    * @param category - Category: 'criminal' or 'civil'
    * @returns Enhanced case with full scenario, evidence, participants, etc.
    */
-  static generateReplacementCase(caseType?: string, category?: 'criminal' | 'civil'): EnhancedCase {
+  static generateReplacementCase(caseType?: string, category?: 'criminal' | 'civil') {
     if (category === 'civil') {
       return CivilCaseFactory.generateNYSCivilCase(caseType);
     }
@@ -34,7 +33,7 @@ export class CaseScenarioFactory {
    * @param caseType - Optional case type filter (e.g., 'robbery', 'murder', 'drug')
    * @returns Enhanced criminal case with charges, evidence, witnesses, participants
    */
-  static generateNYSCriminalCase(caseType?: string): EnhancedCase {
+  static generateNYSCriminalCase(caseType?: string) {
     return CriminalCaseFactory.generateNYSCriminalCase(caseType);
   }
 
@@ -44,7 +43,7 @@ export class CaseScenarioFactory {
    * @param caseType - Optional case type filter (e.g., 'negligence', 'malpractice')
    * @returns Enhanced civil case with claims, evidence, witnesses, participants
    */
-  static generateNYSCivilCase(caseType?: string): EnhancedCase {
+  static generateNYSCivilCase(caseType?: string) {
     return CivilCaseFactory.generateNYSCivilCase(caseType);
   }
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import type { Participant } from '../../types';
@@ -103,6 +103,8 @@ describe('Courtroom3D', () => {
           motivations: ['Justice', 'Fair trials'],
         },
         currentMood: 0.7,
+        currentLocation: 'courtroom',
+        isPresent: true,
         knowledge: ['Criminal Law', 'Evidence Law'],
         objectives: ['Fair trial', 'Legal procedure'],
       },
@@ -128,6 +130,8 @@ describe('Courtroom3D', () => {
           motivations: ['Justice', 'Public safety'],
         },
         currentMood: 0.8,
+        currentLocation: 'courtroom',
+        isPresent: true,
         knowledge: ['Criminal Prosecution', 'Trial Advocacy'],
         objectives: ['Conviction', 'Justice served'],
       },
@@ -153,6 +157,8 @@ describe('Courtroom3D', () => {
           motivations: ['Client advocacy', 'Due process'],
         },
         currentMood: 0.6,
+        currentLocation: 'courtroom',
+        isPresent: true,
         knowledge: ['Criminal Defense', 'Constitutional Law'],
         objectives: ['Client acquittal', 'Fair trial'],
       },

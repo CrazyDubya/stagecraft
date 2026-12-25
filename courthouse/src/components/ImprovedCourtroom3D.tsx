@@ -7,15 +7,18 @@ import {
   Sphere,
   Text,
   PerspectiveCamera,
-  Environment
+  Environment,
+  Lightformer
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { Participant } from '../types';
 import { useCourtroomStore } from '../store/useCourtroomStore';
+const courtroomFont = new URL('../assets/NotoSans-Regular.ttf', import.meta.url).href;
 
 interface Props {
   participants: Participant[];
   activeSpeaker?: string;
+  isCivil?: boolean;
 }
 
 // Enhanced lighting setup with dynamic spotlights
@@ -130,26 +133,22 @@ const DynamicLighting: React.FC<{ activeSpeaker?: string }> = ({ activeSpeaker }
 
 // Enhanced judge bench with proper elevation and details
 const EnhancedJudgeBench: React.FC<{ isActive?: boolean; isThinking?: boolean }> = ({ isActive, isThinking }) => {
-  const meshRef = useRef<THREE.Mesh>(null);
-  
-  // Animate glow effect for thinking state
+  const meshRef = useRef<THREE.MeshStandardMaterial>(null);
+
   useFrame(({ clock }) => {
-    if (meshRef.current && meshRef.current.material && isThinking) {
+    const material = meshRef.current;
+    if (!material) return;
+
+    if (isThinking) {
       const intensity = 0.5 + Math.sin(clock.elapsedTime * 3) * 0.3;
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(intensity * 0.2, intensity * 0.2, 0);
-      }
-    } else if (meshRef.current && meshRef.current.material && isActive) {
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(0, 0.2, 0.3);
-      }
-    } else if (meshRef.current && meshRef.current.material) {
-      if (meshRef.current.material.emissive) {
-        meshRef.current.material.emissive.setRGB(0, 0, 0);
-      }
+      material.emissive.setRGB(intensity * 0.2, intensity * 0.2, 0);
+    } else if (isActive) {
+      material.emissive.setRGB(0, 0.2, 0.3);
+    } else {
+      material.emissive.setRGB(0, 0, 0);
     }
   });
-  
+
   return (
     <group position={[0, 2.5, -8]}>
       {/* Main bench structure - elevated and imposing */}
@@ -245,26 +244,22 @@ const EnhancedAttorneyTable: React.FC<{
   isActive?: boolean;
   isThinking?: boolean;
 }> = ({ position, label, isActive, isThinking }) => {
-  const tableRef = useRef<THREE.Mesh>(null);
-  
-  // Animate glow effect for thinking/active state
+  const tableRef = useRef<THREE.MeshStandardMaterial>(null);
+
   useFrame(({ clock }) => {
-    if (tableRef.current && tableRef.current.material && isThinking) {
+    const material = tableRef.current;
+    if (!material) return;
+
+    if (isThinking) {
       const intensity = 0.5 + Math.sin(clock.elapsedTime * 2.5) * 0.3;
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(intensity * 0.3, intensity * 0.3, 0);
-      }
-    } else if (tableRef.current && tableRef.current.material && isActive) {
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(0, 0.3, 0.5);
-      }
-    } else if (tableRef.current && tableRef.current.material) {
-      if (tableRef.current.material.emissive) {
-        tableRef.current.material.emissive.setRGB(0, 0, 0);
-      }
+      material.emissive.setRGB(intensity * 0.3, intensity * 0.3, 0);
+    } else if (isActive) {
+      material.emissive.setRGB(0, 0.3, 0.5);
+    } else {
+      material.emissive.setRGB(0, 0, 0);
     }
   });
-  
+
   return (
     <group position={position}>
       {/* Main table */}
@@ -279,7 +274,7 @@ const EnhancedAttorneyTable: React.FC<{
       </Box>
       
       {/* Table legs */}
-      {[[-1.6, 0.375, -0.9], [1.6, 0.375, -0.9], [-1.6, 0.375, 0.9], [1.6, 0.375, 0.9]].map((legPos, i) => (
+      {([[-1.6, 0.375, -0.9], [1.6, 0.375, -0.9], [-1.6, 0.375, 0.9], [1.6, 0.375, 0.9]] satisfies [number, number, number][]).map((legPos, i) => (
         <Box key={i} args={[0.1, 0.75, 0.1]} position={legPos} castShadow receiveShadow>
           <meshStandardMaterial color="#654321" roughness={0.4} metalness={0.1} />
         </Box>
@@ -319,7 +314,7 @@ const EnhancedAttorneyTable: React.FC<{
       )}
       
       {/* Table label */}
-      <Text
+      <Text font={courtroomFont}
         position={[0, 1.1, -0.8]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.2}
@@ -382,7 +377,7 @@ const EnhancedJuryBox: React.FC<{
           </Box>
           
           {/* Seat number */}
-          <Text
+          <Text font={courtroomFont}
             position={[0, 0.4, 0.4]}
             rotation={[-Math.PI / 3, 0, 0]}
             fontSize={0.1}
@@ -628,7 +623,7 @@ const CourtroomStructure: React.FC = () => {
   );
 };
 
-export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeaker }) => {
+export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeaker, isCivil = false }) => {
   const { activeLLMAgents, isProcessingAI, currentAIOperation } = useCourtroomStore();
   
   const getActiveParticipantRole = (speakerId: string): string => {
@@ -685,9 +680,9 @@ export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeak
         {/* Attorney tables with proper labeling */}
         <EnhancedAttorneyTable 
           position={[-3, 0, -2]} 
-          label="PROSECUTION"
-          isActive={activeRole === 'prosecutor'}
-          isThinking={thinkingRoles.includes('prosecutor')}
+          label={isCivil ? 'PLAINTIFF' : 'PROSECUTION'}
+          isActive={activeRole === (isCivil ? 'plaintiff-attorney' : 'prosecutor')}
+          isThinking={thinkingRoles.includes(isCivil ? 'plaintiff-attorney' : 'prosecutor')}
         />
         <EnhancedAttorneyTable 
           position={[3, 0, -2]} 
@@ -721,7 +716,9 @@ export const ImprovedCourtroom3D: React.FC<Props> = ({ participants, activeSpeak
         />
         
         {/* Environment mapping for natural lighting */}
-        <Environment preset="apartment" />
+        <Environment resolution={128}>
+          <Lightformer form="rect" position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 9, 1]} intensity={1.5} color="#fff2dd" />
+        </Environment>
         
         {/* Warm fog for depth */}
         <fog attach="fog" args={['#FFF8DC', 25, 60]} />

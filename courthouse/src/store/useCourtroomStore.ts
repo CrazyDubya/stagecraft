@@ -72,7 +72,7 @@ interface CourtroomState {
   startSimulation: () => Promise<void>;
   stopSimulation: () => void;
   pauseSimulation: () => void;
-  nextPhase: () => void;
+  nextPhase: () => Promise<void>;
   
   addTranscriptEntry: (entry: TranscriptEntry) => void;
   clearTranscript: () => void;
@@ -328,10 +328,24 @@ export const useCourtroomStore = create<CourtroomState>()(
         set({ isSimulationRunning: false });
       },
 
-      nextPhase: () => {
-        const engine = get().proceedingsEngine;
-        if (engine && !get().isSimulationRunning) {
-          engine.processPhase();
+      nextPhase: async () => {
+        const { proceedingsEngine: engine, currentCase, isSimulationRunning } = get();
+        if (!engine || isSimulationRunning || engine.isFinished()) return;
+        if (currentCase?.jurisdiction !== 'louisiana') {
+          await engine.processPhase();
+          return;
+        }
+
+        set({ isSimulationRunning: true });
+        try {
+          await engine.processPhase();
+          if (get().proceedingsEngine === engine) {
+            const events = engine.getEventQueue();
+            engine.clearEventQueue();
+            set(state => ({ events: [...state.events, ...events], activeSpeaker: null }));
+          }
+        } finally {
+          if (get().proceedingsEngine === engine) set({ isSimulationRunning: false });
         }
       },
 

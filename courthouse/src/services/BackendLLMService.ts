@@ -1,6 +1,13 @@
-import { getWebSocketClient, LLMRequest, LLMResponse } from './WebSocketClient';
-import { LLMProvider, LLMMessage, LLMResponse as BaseLLMResponse } from '../types';
+import { getWebSocketClient } from './WebSocketClient';
+import type { LLMRequest } from './WebSocketClient';
+import type { LLMProvider } from '../types';
+import type { LLMMessage, LLMResponse } from './llm/LLMProvider';
 import { v4 as uuidv4 } from 'uuid';
+
+interface BackendLLMResponse extends LLMResponse {
+  provider: string;
+  model?: string;
+}
 
 export interface BackendLLMConfig {
   useBackend: boolean;
@@ -11,7 +18,7 @@ export interface BackendLLMConfig {
 export class BackendLLMService {
   private config: BackendLLMConfig;
   private wsClient: ReturnType<typeof getWebSocketClient> | null = null;
-  private requestCache: Map<string, BaseLLMResponse> = new Map();
+  private requestCache: Map<string, BackendLLMResponse> = new Map();
   private cacheEnabled: boolean = true;
   private cacheTTL: number = 300000; // 5 minutes
 
@@ -44,7 +51,7 @@ export class BackendLLMService {
       model?: string;
       useCache?: boolean;
     }
-  ): Promise<BaseLLMResponse> {
+  ): Promise<BackendLLMResponse> {
     const useCache = options?.useCache !== false && this.cacheEnabled;
 
     // Check cache first
@@ -98,7 +105,7 @@ export class BackendLLMService {
       maxTokens?: number;
       model?: string;
     }
-  ): Promise<BaseLLMResponse> {
+  ): Promise<BackendLLMResponse> {
     if (!this.wsClient) {
       throw new Error('WebSocket client not initialized');
     }
@@ -215,12 +222,12 @@ export class BackendLLMService {
         model?: string;
       };
     }>
-  ): Promise<BaseLLMResponse[]> {
+  ): Promise<BackendLLMResponse[]> {
     console.log(`📊 Processing batch of ${requests.length} LLM requests`);
 
     // Process in parallel with a concurrency limit
     const concurrencyLimit = 5;
-    const results: BaseLLMResponse[] = [];
+    const results: BackendLLMResponse[] = [];
 
     for (let i = 0; i < requests.length; i += concurrencyLimit) {
       const batch = requests.slice(i, i + concurrencyLimit);

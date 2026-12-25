@@ -5,17 +5,19 @@ import type { Case, Participant, Evidence, SimulationSettings, TranscriptEntry }
 
 // Mock the ProceedingsEngine
 vi.mock('../../services/ProceedingsEngine', () => ({
-  ProceedingsEngine: vi.fn().mockImplementation(() => ({
-    start: vi.fn(),
-    stop: vi.fn(),
-    processPhase: vi.fn(),
-    getEventQueue: vi.fn(() => []),
-    clearEventQueue: vi.fn(),
-    getCurrentSpeaker: vi.fn(() => null),
-    isActive: vi.fn(() => false),
-    getTranscript: vi.fn(() => []),
-    getCurrentPhase: vi.fn(() => 'pre-trial'),
-  })),
+  ProceedingsEngine: vi.fn(function () {
+    return {
+      start: vi.fn(),
+      stop: vi.fn(),
+      processPhase: vi.fn(),
+      getEventQueue: vi.fn(() => []),
+      clearEventQueue: vi.fn(),
+      getCurrentSpeaker: vi.fn(() => null),
+      isActive: vi.fn(() => false),
+      getTranscript: vi.fn(() => []),
+      getCurrentPhase: vi.fn(() => 'pre-trial'),
+    };
+  }),
 }));
 
 describe('useCourtroomStore', () => {
@@ -46,6 +48,8 @@ describe('useCourtroomStore', () => {
         motivations: ['Justice'],
       },
       currentMood: 0.7,
+      currentLocation: 'courtroom',
+      isPresent: true,
       knowledge: ['Criminal Law'],
       objectives: ['Client defense'],
     };

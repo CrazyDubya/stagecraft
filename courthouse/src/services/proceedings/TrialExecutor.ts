@@ -1,6 +1,5 @@
 import { Participant, Evidence, ObjectionType, Ruling } from '../../types';
 import { ProceedingsBase } from './ProceedingsBase';
-import { DetailedWitness } from '../WitnessFactory';
 
 /**
  * Handles witness examination, evidence presentation, and objections during trial.
@@ -28,13 +27,6 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   async examineWitness(witness: Participant, examiner: Participant): Promise<void> {
-    // Type guard for detailed witness
-    const hasDetailedWitness = (p: Participant): p is Participant & { knowledge?: { directObservations?: string[] } } => {
-      return 'knowledge' in p && typeof (p as any).knowledge === 'object';
-    };
-    
-    const detailedWitness = hasDetailedWitness(witness) ? witness.knowledge?.directObservations : undefined;
-    
     const agent = this.agents.get(examiner.id);
     const witnessAgent = this.agents.get(witness.id);
     
@@ -82,13 +74,6 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   async crossExamineWitness(witness: Participant, examiner: Participant): Promise<void> {
-    // Type guard for detailed witness
-    const hasDetailedWitness = (p: Participant): p is Participant & { knowledge?: { directObservations?: string[] } } => {
-      return 'knowledge' in p && typeof (p as any).knowledge === 'object';
-    };
-    
-    const detailedWitness = hasDetailedWitness(witness) ? witness.knowledge?.directObservations : undefined;
-    
     const agent = this.agents.get(examiner.id);
     const witnessAgent = this.agents.get(witness.id);
     
@@ -190,7 +175,7 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   generateDirectExamPrompt(witness: Participant, examiner: Participant, questionIndex: number): string {
-    const detailedWitness = (witness as any).detailedWitness as DetailedWitness | undefined;
+    const detailedWitness = witness.detailedWitness;
     const witnessType = witness.role === 'defendant' ? 'defendant' : 'witness';
     
     if (detailedWitness) {
@@ -225,7 +210,7 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   generateWitnessAnswerPrompt(witness: Participant, examiner: Participant, question: string, questionIndex: number): string {
-    const detailedWitness = (witness as any).detailedWitness as DetailedWitness | undefined;
+    const detailedWitness = witness.detailedWitness;
     
     if (detailedWitness) {
       const credibility = detailedWitness.credibility;
@@ -243,7 +228,7 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   generateCrossExamPrompt(witness: Participant, examiner: Participant, questionIndex: number): string {
-    const detailedWitness = (witness as any).detailedWitness as DetailedWitness | undefined;
+    const detailedWitness = witness.detailedWitness;
     
     if (detailedWitness) {
       const impeachmentRisks = detailedWitness.credibility.impeachmentRisks || [];
@@ -266,7 +251,7 @@ export class TrialExecutor extends ProceedingsBase {
   }
 
   generateCrossAnswerPrompt(witness: Participant, examiner: Participant, question: string, questionIndex: number): string {
-    const detailedWitness = (witness as any).detailedWitness as DetailedWitness | undefined;
+    const detailedWitness = witness.detailedWitness;
     
     if (detailedWitness) {
       const credibility = detailedWitness.credibility.factors;

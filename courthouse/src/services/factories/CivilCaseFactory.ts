@@ -1,5 +1,4 @@
-import { Participant } from '../../types';
-import { EnhancedCase } from '../../types/caseTypes';
+import type { Case, Participant } from '../../types';
 import { EvidenceFactory, EvidenceContext } from '../EvidenceFactory';
 import { WitnessFactory, DetailedWitness } from '../WitnessFactory';
 import { BaseScenarioFactory, CaseScenario } from './BaseScenarioFactory';
@@ -12,7 +11,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
   /**
    * Generate a complete realistic NYS civil case
    */
-  static generateNYSCivilCase(caseType?: string): EnhancedCase {
+  static generateNYSCivilCase(caseType?: string) {
     // Select civil case scenario
     const scenario = this.selectCivilCaseScenario(caseType);
     
@@ -35,7 +34,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
     const allParticipants = this.generateCivilParticipants(witnesses, scenario);
 
     // Create enhanced civil case structure
-    const enhancedCase: EnhancedCase = {
+    const enhancedCase = {
       id: `nys-civil-${Date.now()}`,
       title: scenario.basicInfo.title,
       type: 'civil',
@@ -73,7 +72,7 @@ export class CivilCaseFactory extends BaseScenarioFactory {
         expertDepositions: [],
         documentProduction: 'ongoing'
       }
-    };
+    } satisfies Case & { civil: object; discoveryStatus: object };
 
     return enhancedCase;
   }
@@ -312,9 +311,8 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.8,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.8
       },
       personality: {
         assertiveness: 9,
@@ -364,9 +362,8 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.8,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.8
       },
       personality: {
         assertiveness: 8,
@@ -416,9 +413,8 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'smollm2:1.7b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 8,
@@ -470,9 +466,8 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       llmProvider: {
         provider: 'ollama',
         model: 'qwen2.5:3b',
-        baseUrl: 'http://localhost:11434',
-        temperature: 0.6,
-        maxRetries: 3
+        endpoint: 'http://localhost:11434',
+        temperature: 0.6
       },
       personality: {
         assertiveness: 5,
@@ -492,7 +487,9 @@ export class CivilCaseFactory extends BaseScenarioFactory {
       },
       currentMood: 0.4,
       knowledge: ['Basic legal rights', 'Personal injury impact'],
-      objectives: ['Prove extent of injuries', 'Recover fair compensation', 'Move forward with life']
+      objectives: ['Prove extent of injuries', 'Recover fair compensation', 'Move forward with life'],
+      currentLocation: 'courtroom',
+      isPresent: true
     };
   }
 }

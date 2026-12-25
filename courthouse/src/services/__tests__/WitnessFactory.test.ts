@@ -5,7 +5,7 @@ import { EvidenceContext } from '../EvidenceFactory';
 describe('WitnessFactory', () => {
   const mockCriminalContext: EvidenceContext = {
     location: '123 Main St, New York, NY',
-    timeOfIncident: new Date('2024-01-15T22:30:00'),
+    timeOfIncident: '2024-01-15T22:30:00',
     participants: ['defendant', 'victim', 'witnesses'],
     charges: [],
     caseType: 'criminal'
@@ -13,7 +13,7 @@ describe('WitnessFactory', () => {
 
   const mockCivilContext: EvidenceContext = {
     location: '456 Park Ave, New York, NY',
-    timeOfIncident: new Date('2024-02-20T14:00:00'),
+    timeOfIncident: '2024-02-20T14:00:00',
     participants: ['plaintiff', 'defendant', 'witnesses'],
     charges: [],
     caseType: 'civil'

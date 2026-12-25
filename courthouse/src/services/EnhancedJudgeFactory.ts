@@ -137,11 +137,11 @@ export class EnhancedJudgeFactory {
     const baseQuirks = { ...template.commonQuirks };
     
     // Add some random variation
-    const allQuirks: (keyof JudgeQuirks)[] = [
+    const allQuirks = [
       'strictOnTime', 'allowsFood', 'informalAddress', 'longRecesses',
       'harshOnFirstOffenders', 'softOnSeniors', 'strictOnAttorneys', 'allowsObjections',
       'asksManyQuestions', 'givesLongExplanations', 'usesHumor', 'quotesLaw'
-    ];
+    ] as const satisfies readonly (keyof JudgeQuirks)[];
     
     allQuirks.forEach(quirk => {
       if (baseQuirks[quirk] === undefined) {

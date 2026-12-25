@@ -1,9 +1,6 @@
-import { expect, afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import * as matchers from '@testing-library/jest-dom/matchers';
-
-// Extends Vitest's expect with Jest DOM matchers
-expect.extend(matchers);
+import '@testing-library/jest-dom/vitest';
 
 // Clean up after each test case
 afterEach(() => {
@@ -40,7 +37,9 @@ global.ResizeObserver = vi.fn().mockImplementation(() => ({
 }));
 
 // Mock localStorage
-const localStorageMock = {
+const localStorageMock: Storage = {
+  length: 0,
+  key: vi.fn(() => null),
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),

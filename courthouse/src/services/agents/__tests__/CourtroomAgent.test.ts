@@ -32,6 +32,8 @@ describe('CourtroomAgent', () => {
       currentMood: 0.7,
       knowledge: ['Criminal Law', 'Constitutional Law', 'Trial Advocacy'],
       objectives: ['Client acquittal', 'Fair trial'],
+      currentLocation: 'courtroom',
+      isPresent: true,
     };
 
     agent = new CourtroomAgent(mockParticipant);

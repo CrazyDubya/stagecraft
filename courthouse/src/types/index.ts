@@ -1,3 +1,5 @@
+import type { DetailedWitness } from '../services/WitnessFactory';
+
 export type LegalSystem = 'common-law' | 'civil-law' | 'religious' | 'customary' | 'mixed';
 
 export type CaseType = 'criminal' | 'civil' | 'family' | 'corporate' | 'constitutional';
@@ -37,7 +39,7 @@ export type Location =
   | 'jury-room'
   | 'courthouse-lobby';
 
-export type EvidenceType = 'document' | 'image' | 'video' | 'audio' | 'physical' | 'testimony';
+export type EvidenceType = 'document' | 'image' | 'photograph' | 'video' | 'audio' | 'physical' | 'testimony';
 
 export type ObjectionType = 
   | 'relevance'
@@ -70,11 +72,12 @@ export interface Participant {
   name: string;
   role: ParticipantRole;
   aiControlled: boolean;
-  llmProvider?: LLMProvider;
+  llmProvider?: LLMConfig;
   personality: PersonalityTraits;
   background: Background;
   currentMood: number;
   knowledge: string[];
+  detailedWitness?: DetailedWitness;
   objectives: string[];
   enhancedProfile?: any; // Enhanced judge profile when role is 'judge'
   currentLocation: Location;
@@ -88,6 +91,7 @@ export interface PersonalityTraits {
   emotionalStability: number;
   openness: number;
   conscientiousness: number;
+  strictness?: number;
   persuasiveness: number;
 }
 
@@ -105,6 +109,7 @@ export interface Case {
   title: string;
   type: CaseType;
   legalSystem: LegalSystem;
+  jurisdiction?: 'louisiana';
   summary: string;
   facts: string[];
   charges?: string[];
@@ -174,7 +179,7 @@ export interface Ruling {
   id: string;
   timestamp: Date;
   judge: string;
-  type: 'objection' | 'motion' | 'admissibility' | 'procedural';
+  type: 'objection' | 'motion' | 'admissibility' | 'procedural' | 'verdict';
   subject: string;
   decision: 'sustained' | 'overruled' | 'granted' | 'denied';
   reasoning?: string;
