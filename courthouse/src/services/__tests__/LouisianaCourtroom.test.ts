@@ -14,6 +14,7 @@ const settings: SimulationSettings = {
 };
 
 const ballot = (over: Partial<JurorBallot> = {}): JurorBallot => ({
+  // Special damages stay within the proven $11,400.
   unreasonable_risk: true, notice: true, no_reasonable_care: true, caused_injury: true,
   plaintiff_negligent: true, plaintiff_fault_percent: 20, special_damages: 11000, general_damages: 9000,
   reason: 'The log came first.', ...over,
@@ -52,6 +53,9 @@ describe('Louisiana verdict rules', () => {
     expect(decideVerdict(panel(5, { notice: false })).outcome).toBe('defendant');
     expect(decideVerdict(panel(3, { plaintiff_fault_percent: 80 })).outcome).toBe('no-verdict');
   });
+  it('never awards more special damages than the exhibits prove', () => {
+    expect(parseBallot(JSON.stringify(ballot({ special_damages: 25000 }))).special_damages).toBe(11400);
+  });
   it('rejects an incomplete or impossible juror answer', () => {
     expect(() => parseBallot('I find for the plaintiff.')).toThrow();
     expect(() => parseBallot(JSON.stringify({ ...ballot(), notice: 'yes' }))).toThrow();
@@ -83,6 +87,17 @@ describe('Louisiana civil-law launch', () => {
     expect(data.rulings.filter(ruling => ruling.type === 'verdict')).toHaveLength(1);
   });
 
+  it('deliberates once more when the first vote has no concurrence', async () => {
+    let call = 0;
+    // First round splits three to three on notice; the second agrees.
+    mockModel(() => JSON.stringify(ballot({ notice: call++ >= 6 || call <= 3 })));
+    const data = createLouisianaScenario();
+    const { transcript } = await run(data);
+    expect(transcript).toContain('continue deliberating');
+    expect(vi.mocked(askModel)).toHaveBeenCalledTimes(28);
+    expect(data.rulings.filter(ruling => ruling.type === 'verdict')).toEqual([expect.objectContaining({ decision: 'granted' })]);
+  });
+
   it('gives each witness only their own knowledge', async () => {
     mockModel(() => JSON.stringify(ballot()));
     await run(createLouisianaScenario());
@@ -102,6 +117,15 @@ describe('Louisiana civil-law launch', () => {
     expect(transcript).toContain('trial is paused');
     expect(engine.getCurrentPhase()).toBe('opening-statements');
     expect(data.rulings.filter(ruling => ruling.type === 'verdict')).toHaveLength(0);
+  });
+
+  it('ends an NYC civil trial after one verdict', async () => {
+    const data: Case = CivilCaseFactory.generateNYSCivilCase();
+    data.currentPhase = 'verdict';
+    data.participants.forEach(person => { person.aiControlled = false; });
+    const { engine } = await run(data);
+    expect(engine.isActive()).toBe(false);
+    expect(data.rulings.filter(ruling => ruling.type === 'verdict')).toHaveLength(1);
   });
 
   it('keeps the NYC civil case on the existing New York instructions', async () => {

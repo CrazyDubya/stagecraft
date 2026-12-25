@@ -6,7 +6,7 @@ import { decideVerdict, parseBallot, type JurorBallot, type LouisianaVerdict } f
 import type { Participant } from '../types';
 
 const ATTEMPTS = 3;
-const SPEAK = 'Speak in plain courtroom language, first person, at most 60 words. No stage directions, lists or markdown. Use only the facts you are given; never invent documents, times, people or numbers.';
+const SPEAK = 'Speak in plain courtroom language, first person, at most 60 words. No stage directions, lists or markdown. Use only the facts you are given; never invent documents, times, people, numbers or sensations.';
 
 const LAW = [
   'Louisiana Revised Statutes 9:2800.6(B): in a fall on a merchant\'s premises the plaintiff must prove, besides the other elements of the claim, that (1) the condition presented an unreasonable risk of harm that was reasonably foreseeable, (2) the merchant created it or had actual or constructive notice of it before the fall, and (3) the merchant failed to exercise reasonable care. Lack of a written cleanup procedure is not enough by itself to prove (3).',
@@ -14,6 +14,12 @@ const LAW = [
   'Civil Code Article 2315: a person whose fault causes damage must repair it.',
   'Civil Code Article 2323: a plaintiff found 51 percent or more at fault recovers nothing. Below 51 percent, damages are reduced by the plaintiff\'s percentage of fault.',
 ];
+
+const WITNESS_TITLES = {
+  plaintiff: 'the customer who fell',
+  witness: 'a stock clerk at the market',
+  defendant: 'the store manager',
+} as const;
 
 const JUROR_PROFILES = [
   'a retired schoolteacher who reads documents closely',
@@ -79,8 +85,8 @@ export class LouisianaCourtroom extends ProceedingsBase {
     await this.announcePhase('Opening Statements');
     await this.generateAndRecordStatement(this.findParticipantByRole('judge'),
       `The plaintiff must prove the claim by a preponderance of the evidence. ${LAW[0]}`);
-    await this.argue('plaintiff-attorney', 'Give your opening statement for the customer.');
-    await this.argue('defense-attorney', 'Give your opening statement for the market.');
+    await this.argue('plaintiff-attorney', 'Give your opening statement for the customer, addressed to the jury.');
+    await this.argue('defense-attorney', 'Give your opening statement for the market, addressed to the jury.');
     this.transitionToPhase('plaintiff-case');
   }
 
@@ -108,8 +114,8 @@ export class LouisianaCourtroom extends ProceedingsBase {
 
   async handleClosingArguments(): Promise<void> {
     await this.announcePhase('Closing Arguments');
-    await this.argue('plaintiff-attorney', 'Give your closing argument, tied to the testimony and exhibits.');
-    await this.argue('defense-attorney', 'Give your closing argument, answering the plaintiff and addressing comparative fault.');
+    await this.argue('plaintiff-attorney', 'Give your closing argument to the jury, tied to the testimony and exhibits. Refer to the parties in the third person.');
+    await this.argue('defense-attorney', 'Give your closing argument to the jury, answering the plaintiff and addressing comparative fault. Refer to the parties in the third person.');
     this.transitionToPhase('jury-deliberation');
   }
 
@@ -128,16 +134,29 @@ export class LouisianaCourtroom extends ProceedingsBase {
 
     // Every juror decides independently from the same record.
     const record = this.record();
-    const ballots: JurorBallot[] = await this.guard(Promise.all(jurors.map((juror, index) => this.retry(async () => parseBallot(await askModel(
-      `You are ${juror.name}, juror in a Louisiana civil trial, ${JUROR_PROFILES[index]}. Decide independently from the record. Weigh credibility yourself. The burden is a preponderance of the evidence.`,
-      `LAW\n${LAW.join('\n')}\n\nRECORD\n${record}\n\nReturn only a JSON object: {"unreasonable_risk":boolean,"notice":boolean,"no_reasonable_care":boolean,"caused_injury":boolean,"plaintiff_negligent":boolean,"plaintiff_fault_percent":number,"special_damages":number,"general_damages":number,"reason":"one or two sentences in your own voice"}. Damages are whole dollars for the harm caused by this fall, before any reduction for fault. The petition asks for $40,000.`,
+    const vote = (notes: string): Promise<JurorBallot[]> => this.guard(Promise.all(jurors.map((juror, index) => this.retry(async () => parseBallot(await askModel(
+      `You are ${juror.name}, juror in a Louisiana civil trial, ${JUROR_PROFILES[index]}. Decide from the record. Weigh credibility yourself. The burden is a preponderance of the evidence.`,
+      `LAW\n${LAW.join('\n')}\n\nRECORD\n${record}${notes}\n\nReturn only a JSON object: {"unreasonable_risk":boolean,"notice":boolean,"no_reasonable_care":boolean,"caused_injury":boolean,"plaintiff_negligent":boolean,"plaintiff_fault_percent":number,"special_damages":number,"general_damages":number,"reason":"one or two sentences in your own voice"}. Damages are whole dollars for the harm caused by this fall, before any reduction for fault. special_damages is proven medical bills and lost wages only; general_damages is pain, suffering and loss of enjoyment. The petition asks for $40,000.`,
       { temperature: 0.9, maxTokens: 500 },
     ))))));
+    const speakReasons = async (ballots: JurorBallot[]) => {
+      for (let i = 0; i < jurors.length; i++) {
+        await this.sayFromModel(jurors[i], ballots[i].reason || 'I have marked my verdict form.');
+      }
+    };
 
-    for (let i = 0; i < jurors.length; i++) {
-      await this.sayFromModel(jurors[i], ballots[i].reason || 'I have marked my verdict form.');
-    }
+    let ballots = await vote('');
+    await speakReasons(ballots);
     this.verdict = decideVerdict(ballots);
+    if (this.verdict.outcome === 'no-verdict') {
+      // One round of deliberation: each juror hears the others, then votes again.
+      await this.generateAndRecordStatement(judge,
+        `The jury has not reached the required concurrence. ${this.verdict.form.join('. ')}. Please continue deliberating.`);
+      const room = ballots.map((ballot, i) => `${jurors[i].name}: negligent plaintiff ${ballot.plaintiff_negligent ? `yes, ${ballot.plaintiff_fault_percent} percent` : 'no'}. ${ballot.reason}`).join('\n');
+      ballots = await vote(`\n\nJURY ROOM\n${this.verdict.form.join('\n')}\n${room}\nListen to the others and reconsider. Change a vote only if you are actually persuaded.`);
+      await speakReasons(ballots);
+      this.verdict = decideVerdict(ballots);
+    }
     await this.generateAndRecordStatement(judge, `Special verdict. ${this.verdict.form.join('. ')}.`);
     this.transitionToPhase('verdict');
   }
@@ -199,7 +218,7 @@ export class LouisianaCourtroom extends ProceedingsBase {
     for (const [role, kind] of [[directRole, 'direct'], [crossRole, 'cross']] as const) {
       const counsel = this.findParticipantByRole(role);
       if (!counsel) continue;
-      const question = await this.speak(counsel, `Ask ${witness.name} one ${kind}-examination question. Output only the question.`, this.record());
+      const question = await this.speak(counsel, `The witness now on the stand is ${witness.name}, ${WITNESS_TITLES[witnessRole]}. Ask this witness, and nobody else, one ${kind}-examination question. Output only the question.`, this.record());
       await this.sayFromModel(counsel, question);
       const answer = await this.speak(witness,
         `Question from ${counsel.name}: ${question}\nAnswer truthfully from your own knowledge only. If you do not know, say so.`,

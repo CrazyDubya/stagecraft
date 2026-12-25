@@ -95,7 +95,7 @@ export const ControlPanel: React.FC = () => {
   } = useCourtroomStore();
 
   const isLouisiana = currentCase?.jurisdiction === 'louisiana';
-  const isFinished = isLouisiana && proceedingsEngine?.isFinished();
+  const isFinished = proceedingsEngine?.isFinished();
 
   const [userInput, setUserInput] = useState('');
   const [selectedObjection, setSelectedObjection] = useState<ObjectionType>('relevance');
@@ -229,7 +229,7 @@ export const ControlPanel: React.FC = () => {
           
           {/* Phase Description */}
           <div className="text-sm text-gray-400 bg-gray-800 p-2 rounded">
-            {isFinished ? 'The Louisiana trial has ended. See the transcript for the outcome.' : getPhaseDescription(currentCase?.currentPhase)}
+            {isFinished ? 'The trial has ended. See the transcript for the outcome.' : getPhaseDescription(currentCase?.currentPhase)}
           </div>
           
           {/* Auto Mode Status */}

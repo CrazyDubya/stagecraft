@@ -1,6 +1,8 @@
 // Applies the law to the jurors' special-verdict answers. The model finds facts; this code decides
 // what they mean under La. R.S. 9:2800.6(B), C.C. arts. 2315 and 2323, and C.C.P. arts. 1797 and 1812.
 export const REQUIRED_VOTES = 5;
+// Medical bills and lost wages shown in exhibit P-2; special damages cannot exceed what was proven.
+export const PROVEN_SPECIAL_DAMAGES = 11400;
 
 export interface JurorBallot {
   unreasonable_risk: boolean;
@@ -62,6 +64,7 @@ export function parseBallot(text: string): JurorBallot {
   return {
     ...raw,
     plaintiff_fault_percent: raw.plaintiff_negligent ? Math.round(raw.plaintiff_fault_percent) : 0,
+    special_damages: Math.min(PROVEN_SPECIAL_DAMAGES, Math.round(raw.special_damages)),
     reason: String(raw.reason ?? '').slice(0, 400),
   };
 }
